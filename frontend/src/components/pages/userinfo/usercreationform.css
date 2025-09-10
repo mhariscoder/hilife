@@ -1,0 +1,82 @@
+/* usercreationform.css */
+
+/* Style for the container */
+.user-creation-form-container {
+  width: 80%;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid #ccc;
+  background-color: #f9f9f9;
+}
+
+/* Style for the header */
+.user-creation-form h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+/* Style for form rows */
+.user-creation-form .form-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+/* Style for input fields in the first row */
+.user-creation-form .user-name,
+.user-creation-form .email,
+.user-creation-form .phone-number {
+  flex: 1;
+  padding: 10px;
+  margin-right: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* Style for dropdowns in the second row */
+.user-creation-form .user-type,
+.user-creation-form .event,
+.user-creation-form .department {
+  flex: 1;
+  padding: 10px;
+  margin-right: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+}
+
+/* Style for checkboxes in the third row */
+.user-creation-form .checkbox-label {
+  display: flex;
+  align-items: center;
+  margin-right: 10px;
+}
+
+.user-creation-form .checkbox-label input[type="checkbox"] {
+  margin-right: 5px;
+}
+
+/* Style for the "Create Event" checkbox in the fourth row */
+.user-creation-form .create-event {
+  margin-top: 10px;
+}
+
+/* Style for buttons in the fifth row */
+.user-creation-form .add-user-button,
+.user-creation-form .cancel-button {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.user-creation-form .cancel-button {
+  background-color: #dc3545;
+  margin-left: 10px;
+}
+
+.user-creation-form .add-user-button:hover {
+  background-color: #0056b3;
+}

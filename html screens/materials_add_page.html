@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Material - HiLife Tools Lab Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            
+            --border-color: #334155;
+            --input-bg: #1e293b;
+            --input-border: #475569;
+            --input-focus: #667eea;
+            
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Same as admin panel */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            padding: 2rem 0;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            padding: 0 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .nav-item {
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            transition: var(--transition);
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-dark);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Form Container */
+        .form-container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .form-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        /* Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-section {
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Input Groups */
+        .input-group {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .input-group .form-input {
+            padding-right: 3rem;
+        }
+
+        /* Form Help Text */
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--input-border);
+            transition: var(--transition);
+            border-radius: 32px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(28px);
+        }
+
+        /* Property Builder */
+        .property-builder {
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .property-item {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+        }
+
+        .remove-property {
+            background: var(--danger-color);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .remove-property:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .add-property {
+            background: var(--success-color);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .add-property:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Validation States */
+        .form-input.error,
+        .form-select.error,
+        .form-textarea.error {
+            border-color: var(--danger-color);
+        }
+
+        .form-input.success,
+        .form-select.success,
+        .form-textarea.success {
+            border-color: var(--success-color);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .success-message {
+            color: var(--success-color);
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .form-container {
+                padding: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .property-item {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-card {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .form-section {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .form-section:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-flask"></i>
+                    <span>HiLife Tools</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-briefcase"></i>
+                            <span>Jobs</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Customers</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-user-cog"></i>
+                            <span>Users</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Configuration</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cogs"></i>
+                            <span>Process Templates</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <i class="fas fa-cubes"></i>
+                            <span>Materials</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Quality Control</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Reports</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-history"></i>
+                            <span>Historical Data</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <div class="breadcrumb">
+                            <a href="#">Dashboard</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Materials</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Add New Material</span>
+                        </div>
+                        <h1 class="page-title">Add New Material</h1>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-avatar">AD</div>
+                        <div>
+                            <div style="font-weight: 500; color: var(--text-primary);">Admin User</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <div class="form-card">
+                    <div class="form-header">
+                        <div class="form-title">
+                            <div class="form-icon">
+                                <i class="fas fa-cubes"></i>
+                            </div>
+                            <div>
+                                <div>Create New Material</div>
+                                <div style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted); margin-top: 0.25rem;">
+                                    Define material properties for heat treatment processes
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="materialForm">
+                        <div class="form-grid">
+                            <!-- Basic Information Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-info-circle"></i>
+                                    Basic Information
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="materialCode" class="form-label required">Material Code</label>
+                                    <div class="input-group">
+                                        <input type="text" id="materialCode" name="materialCode" class="form-input" 
+                                               placeholder="e.g., M1-STEEL, M2-ALLOY" required>
+                                        <i class="fas fa-barcode input-icon"></i>
+                                    </div>
+                                    <div class="form-help">Unique identifier for this material</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="materialName" class="form-label required">Material Name</label>
+                                    <input type="text" id="materialName" name="materialName" class="form-input" 
+                                           placeholder="e.g., High Carbon Steel" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="materialType" class="form-label required">Material Type</label>
+                                    <select id="materialType" name="materialType" class="form-select" required>
+                                        <option value="">Select material type</option>
+                                        <option value="carbon-steel">Carbon Steel</option>
+                                        <option value="alloy-steel">Alloy Steel</option>
+                                        <option value="stainless-steel">Stainless Steel</option>
+                                        <option value="tool-steel">Tool Steel</option>
+                                        <option value="aluminum-alloy">Aluminum Alloy</option>
+                                        <option value="titanium-alloy">Titanium Alloy</option>
+                                        <option value="copper-alloy">Copper Alloy</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Material Status</label>
+                                    <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem;">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="isActive" name="isActive" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span class="form-help">Material is active and available for use</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Heat Treatment Properties Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-fire"></i>
+                                    Heat Treatment Properties
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="baseHardness" class="form-label required">Base Hardness (MPA)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="baseHardness" name="baseHardness" class="form-input" 
+                                               placeholder="e.g., 1.5" step="0.1" min="0" required>
+                                        <i class="fas fa-tachometer-alt input-icon"></i>
+                                    </div>
+                                    <div class="form-help">Initial hardness value before heat treatment</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="maxHardness" class="form-label">Maximum Achievable Hardness (MPA)</label>
+                                    <input type="number" id="maxHardness" name="maxHardness" class="form-input" 
+                                           placeholder="e.g., 5.0" step="0.1" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="carbonContent" class="form-label">Carbon Content (%)</label>
+                                    <input type="number" id="carbonContent" name="carbonContent" class="form-input" 
+                                           placeholder="e.g., 0.45" step="0.01" min="0" max="100">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="thermalConductivity" class="form-label">Thermal Conductivity (W/mK)</label>
+                                    <input type="number" id="thermalConductivity" name="thermalConductivity" class="form-input" 
+                                           placeholder="e.g., 50.2" step="0.1" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full Width Sections -->
+                        <div class="form-section" style="margin-bottom: 2rem;">
+                            <div class="section-title">
+                                <i class="fas fa-cog"></i>
+                                Process Parameters
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="heatingRate" class="form-label">Recommended Heating Rate (°C/min)</label>
+                                    <input type="number" id="heatingRate" name="heatingRate" class="form-input" 
+                                           placeholder="e.g., 10" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="coolingRate" class="form-label">Recommended Cooling Rate (°C/min)</label>
+                                    <input type="number" id="coolingRate" name="coolingRate" class="form-input" 
+                                           placeholder="e.g., 5" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="austenitizingTemp" class="form-label">Austenitizing Temperature (°C)</label>
+                                    <input type="number" id="austenitizingTemp" name="austenitizingTemp" class="form-input" 
+                                           placeholder="e.g., 850" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="temperingRange" class="form-label">Tempering Temperature Range (°C)</label>
+                                    <input type="text" id="temperingRange" name="temperingRange" class="form-input" 
+                                           placeholder="e.g., 200-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom Properties Section -->
+                        <div class="form-section" style="margin-bottom: 2rem;">
+                            <div class="section-title">
+                                <i class="fas fa-plus-circle"></i>
+                                Custom Properties
+                            </div>
+
+                            <div class="property-builder">
+                                <div id="propertiesList">
+                                    <div class="property-item">
+                                        <div class="form-group">
+                                            <label class="form-label">Property Name</label>
+                                            <input type="text" class="form-input" placeholder="e.g., Yield Strength">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Value</label>
+                                            <input type="text" class="form-input" placeholder="e.g., 400 MPa">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Unit</label>
+                                            <input type="text" class="form-input" placeholder="e.g., MPa">
+                                        </div>
+                                        <button type="button" class="remove-property" onclick="removeProperty(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <button type="button" class="add-property" onclick="addProperty()">
+                                    <i class="fas fa-plus"></i>
+                                    Add Property
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Description Section -->
+                        <div class="form-section" style="margin-bottom: 2rem;">
+                            <div class="section-title">
+                                <i class="fas fa-align-left"></i>
+                                Additional Information
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea id="description" name="description" class="form-textarea" 
+                                          placeholder="Enter detailed description, applications, special handling requirements, etc."></textarea>
+                                <div class="form-help">Provide detailed information about this material's properties, applications, and any special considerations</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="notes" class="form-label">Process Notes</label>
+                                <textarea id="notes" name="notes" class="form-textarea" 
+                                          placeholder="Enter any specific notes for operators regarding this material's heat treatment..."></textarea>
+                                <div class="form-help">Special instructions or warnings for operators working with this material</div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <div>
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i>
+                                    Cancel
+                                </button>
+                            </div>
+                            
+                            <div style="display: flex; gap: 1rem;">
+                                <button type="button" class="btn btn-primary" onclick="previewMaterial()">
+                                    <i class="fas fa-eye"></i>
+                                    Preview
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i>
+                                    Save Material
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        // Sidebar Toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        });
+
+        // Form Validation
+        const form = document.getElementById('materialForm');
+        const requiredFields = form.querySelectorAll('[required]');
+
+        function validateField(field) {
+            const value = field.value.trim();
+            const isValid = field.checkValidity() && value !== '';
+            
+            field.classList.remove('error', 'success');
+            
+            // Remove existing error messages
+            const existingError = field.parentNode.querySelector('.error-message');
+            const existingSuccess = field.parentNode.querySelector('.success-message');
+            if (existingError) existingError.remove();
+            if (existingSuccess) existingSuccess.remove();
+            
+            if (!isValid && field.classList.contains('touched')) {
+                field.classList.add('error');
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'error-message';
+                errorMsg.innerHTML = `<i class="fas fa-exclamation-circle"></i>This field is required`;
+                field.parentNode.appendChild(errorMsg);
+            } else if (isValid && field.classList.contains('touched')) {
+                field.classList.add('success');
+                const successMsg = document.createElement('div');
+                successMsg.className = 'success-message';
+                successMsg.innerHTML = `<i class="fas fa-check-circle"></i>Valid`;
+                field.parentNode.appendChild(successMsg);
+            }
+            
+            return isValid;
+        }
+
+        // Add event listeners for validation
+        requiredFields.forEach(field => {
+            field.addEventListener('blur', () => {
+                field.classList.add('touched');
+                validateField(field);
+            });
+            
+            field.addEventListener('input', () => {
+                if (field.classList.contains('touched')) {
+                    validateField(field);
+                }
+            });
+        });
+
+        // Material Code formatting
+        const materialCodeField = document.getElementById('materialCode');
+        materialCodeField.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        });
+
+        // Custom Properties Management
+        function addProperty() {
+            const propertiesList = document.getElementById('propertiesList');
+            const propertyItem = document.createElement('div');
+            propertyItem.className = 'property-item';
+            propertyItem.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label">Property Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Yield Strength">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Value</label>
+                    <input type="text" class="form-input" placeholder="e.g., 400 MPa">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Unit</label>
+                    <input type="text" class="form-input" placeholder="e.g., MPa">
+                </div>
+                <button type="button" class="remove-property" onclick="removeProperty(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            propertiesList.appendChild(propertyItem);
+        }
+
+        function removeProperty(button) {
+            const propertyItem = button.closest('.property-item');
+            propertyItem.remove();
+        }
+
+        // Preview Material
+        function previewMaterial() {
+            const formData = new FormData(form);
+            const materialData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                materialData[key] = value;
+            }
+            
+            // Collect custom properties
+            const properties = [];
+            const propertyItems = document.querySelectorAll('.property-item');
+            propertyItems.forEach(item => {
+                const inputs = item.querySelectorAll('.form-input');
+                if (inputs[0].value && inputs[1].value) {
+                    properties.push({
+                        name: inputs[0].value,
+                        value: inputs[1].value,
+                        unit: inputs[2].value || ''
+                    });
+                }
+            });
+            materialData.customProperties = properties;
+            
+            console.log('Material Preview:', materialData);
+            alert('Material preview logged to console. In a real application, this would open a preview modal.');
+        }
+
+        // Form Submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Validate all required fields
+            let isFormValid = true;
+            requiredFields.forEach(field => {
+                field.classList.add('touched');
+                if (!validateField(field)) {
+                    isFormValid = false;
+                }
+            });
+            
+            if (!isFormValid) {
+                alert('Please fix the validation errors before submitting.');
+                return;
+            }
+            
+            // Collect form data
+            const formData = new FormData(form);
+            const materialData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                materialData[key] = value;
+            }
+            
+            // Collect custom properties
+            const properties = [];
+            const propertyItems = document.querySelectorAll('.property-item');
+            propertyItems.forEach(item => {
+                const inputs = item.querySelectorAll('.form-input');
+                if (inputs[0].value && inputs[1].value) {
+                    properties.push({
+                        name: inputs[0].value,
+                        value: inputs[1].value,
+                        unit: inputs[2].value || ''
+                    });
+                }
+            });
+            materialData.customProperties = properties;
+            
+            console.log('Submitting Material:', materialData);
+            
+            // Simulate API call
+            setTimeout(() => {
+                alert('Material created successfully! Redirecting to materials list...');
+                // In a real application, redirect to materials list
+            }, 1000);
+        });
+
+        // Mobile responsiveness
+        function handleResize() {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Check on initial load
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg id="notification" xmlns="http://www.w3.org/2000/svg" width="22" height="24.969" viewBox="0 0 22 24.969">
+  <g id="Group_1" data-name="Group 1" transform="translate(-635.309 -104.014)">
+    <path id="Path_2" data-name="Path 2" d="M208.84,106.4a7.039,7.039,0,0,0-7.039,7.039v3.616l-2.023,2.023h0a3.208,3.208,0,0,0,2.267,5.476h13.589a3.208,3.208,0,0,0,2.267-5.476l-2.023-2.023v-3.616a7.039,7.039,0,0,0-7.039-7.039Zm7.491,14.248a.985.985,0,0,1-.7,1.682H202.045a.985.985,0,0,1-.7-1.682l2.675-2.675v-4.534a4.816,4.816,0,0,1,9.632,0v4.534Z" transform="translate(436.469 -0.386)" fill="#ff6c36"/>
+    <path id="Path_3" data-name="Path 3" d="M305.2,420h5.928v2.223H305.2Z" transform="translate(337.145 -293.24)" fill="#ff6c36"/>
+  </g>
+  <g id="Ellipse_1" data-name="Ellipse 1" transform="translate(10)" fill="#ff6c36" stroke="#fff" stroke-width="1">
+    <circle cx="6" cy="6" r="6" stroke="none"/>
+    <circle cx="6" cy="6" r="5.5" fill="none"/>
+  </g>
+</svg>

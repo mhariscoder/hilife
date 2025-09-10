@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1284" height="1080" viewBox="0 0 1284 1080">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="Rectangle_34" data-name="Rectangle 34" width="1284" height="1080" transform="translate(636)" fill="#fff" stroke="#707070" strokeWidth="1"/>
+    </clipPath>
+  </defs>
+  <g id="Mask_Group_3" data-name="Mask Group 3" transform="translate(-636)" clipPath="url(#clip-path)">
+    <g id="Group_90" data-name="Group 90" transform="translate(571.084 -608.667) rotate(22)">
+      <rect id="Rectangle_29" data-name="Rectangle 29" width="200" height="1610" transform="translate(741 0.429)" fill="#ff6c36"/>
+      <rect id="Rectangle_30" data-name="Rectangle 30" width="200" height="1610" transform="translate(941 0.429)" fill="#ff9bb1"/>
+      <rect id="Rectangle_31" data-name="Rectangle 31" width="200" height="1610" transform="translate(1141 0.429)" fill="#292d41"/>
+      <rect id="Rectangle_32" data-name="Rectangle 32" width="200" height="1610" transform="translate(1341 0.429)" fill="#00b3e3"/>
+      <rect id="Rectangle_33" data-name="Rectangle 33" width="200" height="1610" transform="translate(1541 0.429)" fill="#ffc627"/>
+    </g>
+  </g>
+</svg>

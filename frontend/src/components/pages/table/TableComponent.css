@@ -1,0 +1,23 @@
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0 auto;
+    margin-bottom: 80px;
+  }
+  
+  .data-table {
+    border-collapse: collapse;
+    width: 100%;
+    border: 1px solid #ddd;
+  }
+  
+  .data-table th, .data-table td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .data-table th {
+    background-color: #f2f2f2;
+  }
+  

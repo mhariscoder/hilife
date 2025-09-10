@@ -1,0 +1,171 @@
+.cash__vander_main .heading-container {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #292d411f;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+h2.cash-heading {
+    font-size: 21px;
+    color: #292D41;
+    font-weight: 600;
+    margin: 0;
+}
+
+.cash__vander_main .heading-container select.select-container {
+    border: 1px solid #292D4180;
+    border-radius: 8px;
+    font-size: 12px;
+    width: 100%;
+    max-width: 290px;
+    height: 40px;
+}
+
+.cash__vander_main  .cash-form {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 70px;
+}
+
+.cash__vander_main  .total-container {
+    width: 100%;
+    padding-top: 27px;
+    margin-top: 30px;
+    border-top: 1px solid #292d411f;
+}
+
+.cash__vander_main .total-container p {
+    font-size: 14px;
+    max-width: 160px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+}
+
+.cash__vander_main .total-container p span {
+    font-size: 21px;
+    color: #FF6C36;
+}
+.country-container label {
+    width: 100%;
+    font-size: 14px;
+    color: #292D41;
+    opacity: 0.6;
+}
+
+.country-container {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 10px;
+}
+
+.country-container #phone {width: 95px;}
+
+.country-container button#rfs-btn {
+    padding: 0;
+    height: 40px;
+    margin-right: 20px;
+    padding-right: 10px;
+    font-size: 13px !important;
+    border: 1px solid #292D4180;
+    border-radius: 8px;
+}
+span.ReactFlagsSelect-module_selectFlag__2q5gC {
+    font-size: 21px;
+}
+.country-container .ReactFlagsSelect-module_selectValue__152eS {
+    padding-right: 0;
+}
+.country-container input {
+    border: 1px solid #292D4180;
+    border-radius: 8px;
+    font-size: 12px;
+    width: 100%;
+    max-width: 180px;
+    height: 40px;
+    padding-left: 5px;
+}
+
+.input-element {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 300px;
+}
+
+.input-element label {
+    width: 100%;
+    font-size: 14px;
+    color: #292D41;
+    opacity: 0.6;
+    margin-top: 23px;
+}
+
+.input-element input {
+    border: 1px solid #292D4180;
+    border-radius: 8px;
+    font-size: 12px;
+    width: 100%;
+    max-width: 290px;
+    height: 40px;
+    padding-left: 5px;
+}
+h3.cash__form_title {
+    font-size: 21px;
+    color: #292D41;
+    font-weight: 600;
+    margin: 0 0 20px 0;
+    width: 100%;
+}
+
+span.ReactFlagsSelect-module_selectFlag__2q5gC {
+    font-size: 21px;
+}
+
+.cash__form_right_seatField {
+    width: calc(100% - 370px);
+    background: #F9F9FC 0% 0% no-repeat padding-box;
+    border-radius: 20px;
+    padding: 22px;
+    min-height: 660px;
+}
+
+.cash__form_left_fields {
+    width: 300px;
+}
+.zoom__main_box .fas.zoom-icon {
+    color: #00B3E3;
+    font-size: 25px;
+    margin-right: 20px;
+}
+.country-container.inputformPhone {
+    position: relative;
+}
+
+.country-container.inputformPhone ul.suggestions {
+    padding: 0;
+    list-style: none;
+    position: absolute;
+    right: 13px;
+    top: 100%;
+    width: 183px;
+    padding: 3px 8px;
+    border: 1px solid #292D4180;
+    border-radius: 9px;
+    margin-top: -4px;
+    font-size: 12px;
+    background: #e5e5e5;
+}
+
+.country-container.inputformPhone ul.suggestions li {
+    border-bottom: 1px solid #dbdbdb;
+    padding: 2px 0;
+}
+
+.country-container.inputformPhone ul.suggestions li:last-child {
+    border: none;
+}

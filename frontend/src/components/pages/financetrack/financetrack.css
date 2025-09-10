@@ -1,0 +1,6 @@
+.filter__option_col_wrap {
+    display: flex;
+    column-gap: 30px;
+    justify-content: flex-end;
+    width: 100%;
+}

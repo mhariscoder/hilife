@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator Dashboard - HiLife Tools Lab Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            
+            --border-color: #334155;
+            --input-bg: #1e293b;
+            --input-border: #475569;
+            --input-focus: #667eea;
+            
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-left: 2rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.125rem;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.125rem;
+        }
+
+        .notification-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--danger-color);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success-color), #34d399);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .action-bar-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .action-bar-content {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .scan-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .scan-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .scan-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .scan-button.scanning {
+            background: var(--warning-color);
+            animation: pulse 2s infinite;
+        }
+
+        .material-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .form-select {
+            padding: 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+            cursor: pointer;
+            min-width: 250px;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .create-job-button {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .create-job-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .create-job-button:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Job Cards Grid */
+        .jobs-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .job-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .job-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .job-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .job-card.status-pending::before {
+            background: var(--warning-color);
+        }
+
+        .job-card.status-in-progress::before {
+            background: var(--info-color);
+        }
+
+        .job-card.status-completed::before {
+            background: var(--success-color);
+        }
+
+        .job-card.status-paused::before {
+            background: var(--danger-color);
+        }
+
+        .job-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .job-id {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .job-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .job-status.pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+        }
+
+        .job-status.in-progress {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info-color);
+        }
+
+        .job-status.completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .job-status.paused {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+        }
+
+        .job-material {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .job-progress {
+            margin-bottom: 1rem;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            transition: var(--transition);
+        }
+
+        .job-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .job-time {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Job Modal */
+        .job-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .job-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-lg);
+            width: 90vw;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .modal-close {
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Process Timeline */
+        .process-timeline {
+            margin-bottom: 2rem;
+        }
+
+        .timeline-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .timeline-steps {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+        }
+
+        .timeline-step {
+            min-width: 200px;
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            position: relative;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .timeline-step.completed {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .timeline-step.active {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .timeline-step.pending {
+            opacity: 0.6;
+        }
+
+        .timeline-step::after {
+            content: '';
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid var(--primary-color);
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .timeline-step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-step.completed .step-number {
+            background: var(--success-color);
+        }
+
+        .timeline-step.active .step-number {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .step-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-code {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-bottom: 0.75rem;
+        }
+
+        .step-details {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        /* Current Process */
+        .current-process {
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .process-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .process-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .process-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--warning-color), #fbbf24);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .process-details h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .process-details p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .process-timer {
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .process-parameters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .parameter-card {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .parameter-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--info-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        .parameter-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .parameter-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Timer Controls */
+        .timer-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .timer-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timer-btn.start {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .timer-btn.pause {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .timer-btn.stop {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .timer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .timer-btn:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Quality Input */
+        .quality-input {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            display: none;
+        }
+
+        .quality-input.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .quality-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .quality-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .quality-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .quality-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        .input-group .form-input {
+            padding-right: 3.5rem;
+        }
+
+        .quality-target {
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .target-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .target-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .quality-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .quality-btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quality-btn.submit {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .quality-btn.submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .quality-btn.skip {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Validation Messages */
+        .validation-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .validation-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .validation-message.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        .validation-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .action-bar-content {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .scan-section,
+            .material-section {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .jobs-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .action-bar {
+                padding: 1.5rem;
+            }
+
+            .action-bar-content {
+                grid-template-columns: 1fr;
+            }
+
+            .scan-section,
+            .material-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .jobs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95vw;
+                max-height: 95vh;
+            }
+
+            .modal-header,
+            .modal-body {
+                padding: 1.5rem;
+            }
+
+            .timeline-steps {
+                flex-direction: column;
+            }
+
+            .timeline-step::after {
+                display: none;
+            }
+
+            .process-parameters {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .timer-display {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { color: var(--primary-color); }
+            50% { color: var(--accent-color); }
+        }
+
+        .timer-running .timer-display {
+            animation: timerPulse 2s infinite;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-flask"></i>
+                <span>HiLife Tools</span>
+            </div>
+            <div class="header-title">Operator Dashboard</div>
+        </div>
+        
+        <div class="header-right">
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="notification-btn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">2</span>
+            </button>
+            <div class="user-profile">
+                <div class="user-avatar">OP</div>
+                <div>
+                    <div style="font-weight: 500; color: var(--text-primary);">Operator User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Shop Floor</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="action-bar-title">
+                <i class="fas fa-plus-circle"></i>
+                Create New Job
+            </div>
+            <div class="action-bar-content">
+                <div class="scan-section">
+                    <label class="form-label">Scan Job Barcode</label>
+                    <button class="scan-button" id="scanButton" onclick="startScanning()">
+                        <i class="fas fa-qrcode"></i>
+                        Scan Barcode
+                    </button>
+                </div>
+                
+                <div class="material-section">
+                    <label class="form-label" for="materialSelect">Select Material</label>
+                    <select id="materialSelect" class="form-select">
+                        <option value="">Choose material type</option>
+                        <option value="M1-STEEL">M1-STEEL - High Carbon Steel</option>
+                        <option value="M2-ALLOY">M2-ALLOY - Tool Steel Alloy</option>
+                        <option value="M3-STAINLESS">M3-STAINLESS - Stainless Steel 316</option>
+                        <option value="M4-ALUMINUM">M4-ALUMINUM - Aluminum Alloy 6061</option>
+                        <option value="M5-TITANIUM">M5-TITANIUM - Titanium Grade 2</option>
+                    </select>
+                </div>
+                
+                <div class="create-section">
+                    <button class="create-job-button" id="createJobButton" onclick="createJob()" disabled>
+                        <i class="fas fa-plus"></i>
+                        Create Job
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs Section -->
+        <div class="jobs-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-clipboard-list"></i>
+                    Active Jobs
+                </div>
+            </div>
+            
+            <div class="jobs-grid" id="jobsGrid">
+                <!-- Sample job cards will be generated here -->
+                <div class="job-card status-in-progress" onclick="openJobModal('JB-2024-001')">
+                    <div class="job-header">
+                        <div class="job-id">JB-2024-001</div>
+                        <div class="job-status in-progress">In Progress</div>
+                    </div>
+                    <div class="job-material">M1-STEEL - High Carbon Steel</div>
+                    <div class="job-progress">
+                        <div class="progress-text">
+                            <span>Step 2 of 5</span>
+                            <span>40%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 40%;"></div>
+                        </div>
+                    </div>
+                    <div class="job-details">
+                        <div class="job-time">
+                            <i class="fas fa-clock"></i>
+                            Started 2 hours ago
+                        </div>
+                        <div>Tempering 1</div>
+                    </div>
+                </div>
+
+                <div class="job-card status-pending" onclick="openJobModal('JB-2024-002')">
+                    <div class="job-header">
+                        <div class="job-id">JB-2024-002</div>
+                        <div class="job-status pending">Pending</div>
+                    </div>
+                    <div class="job-material">M3-STAINLESS - Stainless Steel 316</div>
+                    <div class="job-progress">
+                        <div class="progress-text">
+                            <span>Ready to Start</span>
+                            <span>0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="job-details">
+                        <div class="job-time">
+                            <i class="fas fa-clock"></i>
+                            Created 1 hour ago
+                        </div>
+                        <div>Hardening</div>
+                    </div>
+                </div>
+
+                <div class="job-card status-completed" onclick="openJobModal('JB-2024-003')">
+                    <div class="job-header">
+                        <div class="job-id">JB-2024-003</div>
+                        <div class="job-status completed">Completed</div>
+                    </div>
+                    <div class="job-material">M2-ALLOY - Tool Steel Alloy</div>
+                    <div class="job-progress">
+                        <div class="progress-text">
+                            <span>Complete</span>
+                            <span>100%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="job-details">
+                        <div class="job-time">
+                            <i class="fas fa-check-circle"></i>
+                            Completed 3 hours ago
+                        </div>
+                        <div>Final Inspection</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Detail Modal -->
+    <div class="job-modal" id="jobModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-cogs"></i>
+                    <span id="modalJobId">Job JB-2024-001</span>
+                </div>
+                <button class="modal-close" onclick="closeJobModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Process Timeline -->
+                <div class="process-timeline">
+                    <div class="timeline-header">
+                        <div class="timeline-title">Process Workflow</div>
+                        <div class="timeline-subtitle" id="timelineSubtitle">M1-STEEL Complete Treatment Template</div>
+                    </div>
+                    
+                    <div class="timeline-steps" id="timelineSteps">
+                        <div class="timeline-step completed">
+                            <div class="step-number">1</div>
+                            <div class="step-name">Hardening</div>
+                            <div class="step-code">HDN-001</div>
+                            <div class="step-details">850°C, 60 min hold</div>
+                        </div>
+                        
+                        <div class="timeline-step active">
+                            <div class="step-number">2</div>
+                            <div class="step-name">Tempering 1</div>
+                            <div class="step-code">TMP-001</div>
+                            <div class="step-details">450°C, 45 min hold</div>
+                        </div>
+                        
+                        <div class="timeline-step pending">
+                            <div class="step-number">3</div>
+                            <div class="step-name">Tempering 2</div>
+                            <div class="step-code">TMP-002</div>
+                            <div class="step-details">400°C, 30 min hold</div>
+                        </div>
+                        
+                        <div class="timeline-step pending">
+                            <div class="step-number">4</div>
+                            <div class="step-name">Tempering 3</div>
+                            <div class="step-code">TMP-003</div>
+                            <div class="step-details">350°C, 30 min hold</div>
+                        </div>
+                        
+                        <div class="timeline-step pending">
+                            <div class="step-number">5</div>
+                            <div class="step-name">Final Inspection</div>
+                            <div class="step-code">QC-001</div>
+                            <div class="step-details">Quality check & documentation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Process -->
+                <div class="current-process">
+                    <div class="process-header">
+                        <div class="process-info">
+                            <div class="process-icon">
+                                <i class="fas fa-thermometer-half"></i>
+                            </div>
+                            <div class="process-details">
+                                <h3 id="currentProcessName">Tempering 1</h3>
+                                <p id="currentProcessCode">TMP-001 - Temperature: 450°C, Hold Time: 45 minutes</p>
+                            </div>
+                        </div>
+                        
+                        <div class="process-timer">
+                            <div class="timer-display" id="timerDisplay">27:34</div>
+                            <div class="timer-label">Remaining Time</div>
+                        </div>
+                    </div>
+
+                    <!-- Process Parameters -->
+                    <div class="process-parameters">
+                        <div class="parameter-card">
+                            <div class="parameter-icon">
+                                <i class="fas fa-thermometer-full"></i>
+                            </div>
+                            <div class="parameter-value">450°C</div>
+                            <div class="parameter-label">Target Temperature</div>
+                        </div>
+                        
+                        <div class="parameter-card">
+                            <div class="parameter-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="parameter-value">45 min</div>
+                            <div class="parameter-label">Hold Time</div>
+                        </div>
+                        
+                        <div class="parameter-card">
+                            <div class="parameter-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="parameter-value">2.0 MPA</div>
+                            <div class="parameter-label">Expected Hardness</div>
+                        </div>
+                        
+                        <div class="parameter-card">
+                            <div class="parameter-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="parameter-value">±0.2</div>
+                            <div class="parameter-label">Tolerance (MPA)</div>
+                        </div>
+                    </div>
+
+                    <!-- Timer Controls -->
+                    <div class="timer-controls">
+                        <button class="timer-btn start" id="startTimer" onclick="startTimer()">
+                            <i class="fas fa-play"></i>
+                            Start Process
+                        </button>
+                        <button class="timer-btn pause" id="pauseTimer" onclick="pauseTimer()" disabled>
+                            <i class="fas fa-pause"></i>
+                            Pause
+                        </button>
+                        <button class="timer-btn stop" id="stopTimer" onclick="stopTimer()" disabled>
+                            <i class="fas fa-stop"></i>
+                            Stop
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quality Input (Hidden initially) -->
+                <div class="quality-input" id="qualityInput">
+                    <div class="quality-header">
+                        <div class="quality-title">Enter Hardness Measurement</div>
+                        <div class="quality-subtitle">Process completed - please measure and record hardness value</div>
+                    </div>
+                    
+                    <div class="quality-form">
+                        <div class="quality-target">
+                            <div class="target-label">Target Hardness</div>
+                            <div class="target-value">2.0 ± 0.2 MPA</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Measured Hardness</label>
+                            <div class="input-group">
+                                <input type="number" id="hardnessInput" class="form-input" 
+                                       placeholder="Enter measured value" step="0.1" min="0">
+                                <span class="input-unit">MPA</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Notes (Optional)</label>
+                            <textarea id="qualityNotes" class="form-input" 
+                                      placeholder="Any observations or comments..." rows="3"></textarea>
+                        </div>
+                        
+                        <div class="quality-actions">
+                            <button class="quality-btn skip" onclick="skipQualityCheck()">
+                                <i class="fas fa-forward"></i>
+                                Skip Check
+                            </button>
+                            <button class="quality-btn submit" onclick="submitQuality()">
+                                <i class="fas fa-check"></i>
+                                Submit & Continue
+                            </button>
+                        </div>
+                        
+                        <div class="validation-message" id="validationMessage" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentJobId = null;
+        let timerInterval = null;
+        let remainingTime = 0;
+        let timerRunning = false;
+        let scannedBarcode = null;
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        // Barcode Scanning
+        function startScanning() {
+            const scanButton = document.getElementById('scanButton');
+            
+            // Simulate barcode scanning
+            scanButton.classList.add('scanning');
+            scanButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+            
+            // Simulate scan result after 2 seconds
+            setTimeout(() => {
+                const jobId = 'JB-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 1000) + 1).padStart(3, '0');
+                scannedBarcode = jobId;
+                
+                scanButton.classList.remove('scanning');
+                scanButton.innerHTML = '<i class="fas fa-check"></i> Scanned: ' + jobId;
+                scanButton.style.background = 'var(--success-color)';
+                
+                updateCreateButton();
+            }, 2000);
+        }
+
+        // Material Selection
+        document.getElementById('materialSelect').addEventListener('change', updateCreateButton);
+
+        function updateCreateButton() {
+            const materialSelect = document.getElementById('materialSelect');
+            const createButton = document.getElementById('createJobButton');
+            
+            if (scannedBarcode && materialSelect.value) {
+                createButton.disabled = false;
+            } else {
+                createButton.disabled = true;
+            }
+        }
+
+        // Create Job
+        function createJob() {
+            const materialSelect = document.getElementById('materialSelect');
+            const material = materialSelect.value;
+            
+            if (!scannedBarcode || !material) {
+                alert('Please scan a barcode and select a material first.');
+                return;
+            }
+            
+            // Create new job card
+            const jobCard = createJobCard(scannedBarcode, material);
+            document.getElementById('jobsGrid').insertBefore(jobCard, document.getElementById('jobsGrid').firstChild);
+            
+            // Reset form
+            resetCreateForm();
+            
+            // Show success message
+            alert(`Job ${scannedBarcode} created successfully for ${material}!`);
+        }
+
+        function createJobCard(jobId, material) {
+            const card = document.createElement('div');
+            card.className = 'job-card status-pending';
+            card.onclick = () => openJobModal(jobId);
+            
+            const materialName = getMaterialName(material);
+            
+            card.innerHTML = `
+                <div class="job-header">
+                    <div class="job-id">${jobId}</div>
+                    <div class="job-status pending">Pending</div>
+                </div>
+                <div class="job-material">${materialName}</div>
+                <div class="job-progress">
+                    <div class="progress-text">
+                        <span>Ready to Start</span>
+                        <span>0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="job-details">
+                    <div class="job-time">
+                        <i class="fas fa-clock"></i>
+                        Just created
+                    </div>
+                    <div>Hardening</div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function getMaterialName(materialCode) {
+            const materials = {
+                'M1-STEEL': 'M1-STEEL - High Carbon Steel',
+                'M2-ALLOY': 'M2-ALLOY - Tool Steel Alloy',
+                'M3-STAINLESS': 'M3-STAINLESS - Stainless Steel 316',
+                'M4-ALUMINUM': 'M4-ALUMINUM - Aluminum Alloy 6061',
+                'M5-TITANIUM': 'M5-TITANIUM - Titanium Grade 2'
+            };
+            return materials[materialCode] || materialCode;
+        }
+
+        function resetCreateForm() {
+            const scanButton = document.getElementById('scanButton');
+            const materialSelect = document.getElementById('materialSelect');
+            const createButton = document.getElementById('createJobButton');
+            
+            scanButton.innerHTML = '<i class="fas fa-qrcode"></i> Scan Barcode';
+            scanButton.style.background = '';
+            materialSelect.value = '';
+            createButton.disabled = true;
+            scannedBarcode = null;
+        }
+
+        // Job Modal
+        function openJobModal(jobId) {
+            currentJobId = jobId;
+            document.getElementById('modalJobId').textContent = `Job ${jobId}`;
+            document.getElementById('jobModal').classList.add('active');
+            
+            // Reset timer and quality input
+            resetProcessView();
+            
+            // Set initial timer for demo (27:34 remaining)
+            remainingTime = 27 * 60 + 34;
+            updateTimerDisplay();
+        }
+
+        function closeJobModal() {
+            document.getElementById('jobModal').classList.remove('active');
+            stopTimer();
+            currentJobId = null;
+        }
+
+        function resetProcessView() {
+            document.getElementById('qualityInput').classList.remove('active');
+            document.getElementById('startTimer').disabled = false;
+            document.getElementById('pauseTimer').disabled = true;
+            document.getElementById('stopTimer').disabled = true;
+            
+            // Reset validation message
+            const validationMessage = document.getElementById('validationMessage');
+            validationMessage.style.display = 'none';
+            validationMessage.className = 'validation-message';
+        }
+
+        // Timer Functions
+        function startTimer() {
+            if (remainingTime <= 0) {
+                remainingTime = 45 * 60; // 45 minutes for demo
+            }
+            
+            timerRunning = true;
+            document.getElementById('startTimer').disabled = true;
+            document.getElementById('pauseTimer').disabled = false;
+            document.getElementById('stopTimer').disabled = false;
+            
+            document.querySelector('.process-timer').classList.add('timer-running');
+            
+            timerInterval = setInterval(() => {
+                remainingTime--;
+                updateTimerDisplay();
+                
+                if (remainingTime <= 0) {
+                    completeProcess();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('startTimer').disabled = false;
+            document.getElementById('pauseTimer').disabled = true;
+            document.querySelector('.process-timer').classList.remove('timer-running');
+        }
+
+        function stopTimer() {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            remainingTime = 0;
+            updateTimerDisplay();
+            
+            resetProcessView();
+            document.querySelector('.process-timer').classList.remove('timer-running');
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timerDisplay').textContent = display;
+        }
+
+        function completeProcess() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            
+            document.querySelector('.process-timer').classList.remove('timer-running');
+            document.getElementById('timerDisplay').textContent = '00:00';
+            
+            // Show quality input
+            document.getElementById('qualityInput').classList.add('active');
+            
+            // Disable timer controls
+            document.getElementById('startTimer').disabled = true;
+            document.getElementById('pauseTimer').disabled = true;
+            document.getElementById('stopTimer').disabled = true;
+        }
+
+        // Quality Functions
+        function submitQuality() {
+            const hardnessInput = document.getElementById('hardnessInput');
+            const qualityNotes = document.getElementById('qualityNotes');
+            const validationMessage = document.getElementById('validationMessage');
+            
+            const measuredValue = parseFloat(hardnessInput.value);
+            const targetValue = 2.0;
+            const tolerance = 0.2;
+            
+            if (!measuredValue) {
+                alert('Please enter a hardness value.');
+                return;
+            }
+            
+            // Validate hardness
+            const isWithinTolerance = Math.abs(measuredValue - targetValue) <= tolerance;
+            
+            validationMessage.style.display = 'block';
+            
+            if (isWithinTolerance) {
+                validationMessage.className = 'validation-message success';
+                validationMessage.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    Quality check passed! Measured value (${measuredValue} MPA) is within tolerance.
+                `;
+                
+                setTimeout(() => {
+                    moveToNextProcess();
+                }, 2000);
+            } else {
+                const deviation = Math.abs(measuredValue - targetValue);
+                validationMessage.className = 'validation-message warning';
+                validationMessage.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Value outside tolerance. Deviation: ${deviation.toFixed(2)} MPA. Admin notification sent.
+                `;
+                
+                setTimeout(() => {
+                    moveToNextProcess();
+                }, 3000);
+            }
+        }
+
+        function skipQualityCheck() {
+            if (confirm('Are you sure you want to skip the quality check? This will be logged.')) {
+                const validationMessage = document.getElementById('validationMessage');
+                validationMessage.style.display = 'block';
+                validationMessage.className = 'validation-message warning';
+                validationMessage.innerHTML = `
+                    <i class="fas fa-info-circle"></i>
+                    Quality check skipped. This action has been logged.
+                `;
+                
+                setTimeout(() => {
+                    moveToNextProcess();
+                }, 2000);
+            }
+        }
+
+        function moveToNextProcess() {
+            // Update timeline to show next step as active
+            const timelineSteps = document.querySelectorAll('.timeline-step');
+            let currentActiveIndex = -1;
+            
+            timelineSteps.forEach((step, index) => {
+                if (step.classList.contains('active')) {
+                    currentActiveIndex = index;
+                    step.classList.remove('active');
+                    step.classList.add('completed');
+                }
+            });
+            
+            if (currentActiveIndex < timelineSteps.length - 1) {
+                const nextStep = timelineSteps[currentActiveIndex + 1];
+                nextStep.classList.remove('pending');
+                nextStep.classList.add('active');
+                
+                // Update current process info
+                updateCurrentProcessInfo(nextStep);
+                
+                // Reset for next process
+                document.getElementById('qualityInput').classList.remove('active');
+                document.getElementById('hardnessInput').value = '';
+                document.getElementById('qualityNotes').value = '';
+                resetProcessView();
+                
+                // Set new timer for next process
+                remainingTime = getProcessDuration(currentActiveIndex + 1);
+                updateTimerDisplay();
+            } else {
+                // Job complete
+                alert('Job completed successfully! All processes finished.');
+                closeJobModal();
+                updateJobCardStatus(currentJobId, 'completed');
+            }
+        }
+
+        function updateCurrentProcessInfo(stepElement) {
+            const stepName = stepElement.querySelector('.step-name').textContent;
+            const stepCode = stepElement.querySelector('.step-code').textContent;
+            const stepDetails = stepElement.querySelector('.step-details').textContent;
+            
+            document.getElementById('currentProcessName').textContent = stepName;
+            document.getElementById('currentProcessCode').textContent = `${stepCode} - ${stepDetails}`;
+        }
+
+        function getProcessDuration(stepIndex) {
+            const durations = [45 * 60, 30 * 60, 30 * 60, 20 * 60]; // in seconds
+            return durations[stepIndex] || 30 * 60;
+        }
+
+        function updateJobCardStatus(jobId, status) {
+            const jobCards = document.querySelectorAll('.job-card');
+            jobCards.forEach(card => {
+                const cardJobId = card.querySelector('.job-id').textContent;
+                if (cardJobId === jobId) {
+                    card.className = `job-card status-${status}`;
+                    const statusElement = card.querySelector('.job-status');
+                    statusElement.className = `job-status ${status}`;
+                    statusElement.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                    
+                    if (status === 'completed') {
+                        const progressFill = card.querySelector('.progress-fill');
+                        progressFill.style.width = '100%';
+                        const progressText = card.querySelector('.progress-text');
+                        progressText.innerHTML = '<span>Complete</span><span>100%</span>';
+                    }
+                }
+            });
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('jobModal').addEventListener('click', (e) => {
+            if (e.target.id === 'jobModal') {
+                closeJobModal();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if jobs grid is empty and show empty state
+            const jobsGrid = document.getElementById('jobsGrid');
+            if (jobsGrid.children.length === 0) {
+                jobsGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No Active Jobs</h3>
+                        <p>Create your first job by scanning a barcode and selecting a material above.</p>
+                    </div>
+                `;
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeJobModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+.filter__right_box {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    column-gap: 30px;
+}
+.footer__reserved_page {
+    display: flex;
+    align-items: center;
+    column-gap: 10px;
+    margin-top: 37px;
+}
+
+.btn_box_btn_ureserved {
+    color: #00B3E3;
+    font-size: 18px;
+    border: 1px solid #00B3E3;
+    border-radius: 25px;
+    width: 180px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: transparent;
+}
+
+.btn_box_btn_buy_ticket {
+    color: #fff;
+    font-size: 18px;
+    border: 1px solid #00B3E3;
+    border-radius: 25px;
+    width: 180px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #00B3E3;
+}

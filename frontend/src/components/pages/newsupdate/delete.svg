@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <g id="archive" transform="translate(-172 -444)">
+    <path id="Vector" d="M12.5,0V7.317c0,1.667-.417,2.5-2.5,2.5H2.5c-2.083,0-2.5-.833-2.5-2.5V0" transform="translate(175.75 452.517)" fill="none" stroke="#999b9f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <path id="Vector-2" data-name="Vector" d="M2.5,0H14.167a2.21,2.21,0,0,1,2.5,2.5V4.167a2.21,2.21,0,0,1-2.5,2.5H2.5A2.21,2.21,0,0,1,0,4.167V2.5A2.21,2.21,0,0,1,2.5,0Z" transform="translate(173.667 445.667)" fill="none" stroke="#999b9f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <path id="Vector-3" data-name="Vector" d="M0,0H3.033" transform="translate(180.483 455.667)" fill="none" stroke="#999b9f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <path id="Vector-4" data-name="Vector" d="M0,0H20V20H0Z" transform="translate(172 444)" fill="none" opacity="0"/>
+  </g>
+</svg>

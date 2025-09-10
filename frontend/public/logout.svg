@@ -1,0 +1,12 @@
+<svg id="logout" xmlns="http://www.w3.org/2000/svg" width="20.954" height="20.885" viewBox="0 0 20.954 20.885">
+  <g id="Group_56" data-name="Group 56">
+    <g id="Group_55" data-name="Group 55">
+      <path id="Path_48" data-name="Path 48" d="M10.442,19.994H2.611a.871.871,0,0,1-.87-.87V3.461a.871.871,0,0,1,.87-.87h7.832a.87.87,0,0,0,0-1.74H2.611A2.614,2.614,0,0,0,0,3.461V19.124a2.614,2.614,0,0,0,2.611,2.611h7.832a.87.87,0,1,0,0-1.74Z" transform="translate(0 -0.85)" fill="#292d41"/>
+    </g>
+  </g>
+  <g id="Group_58" data-name="Group 58" transform="translate(6.962 4.351)">
+    <g id="Group_57" data-name="Group 57">
+      <path id="Path_49" data-name="Path 49" d="M183.833,112.636l-5.291-5.221a.87.87,0,0,0-1.222,1.239l3.781,3.731H170.97a.87.87,0,0,0,0,1.74H181.1l-3.781,3.731a.87.87,0,1,0,1.222,1.239l5.291-5.221a.87.87,0,0,0,0-1.239Z" transform="translate(-170.1 -107.165)" fill="#292d41"/>
+    </g>
+  </g>
+</svg>

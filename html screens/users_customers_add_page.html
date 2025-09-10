@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New User/Customer - HiLife Tools Lab Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            
+            --border-color: #334155;
+            --input-bg: #1e293b;
+            --input-border: #475569;
+            --input-focus: #667eea;
+            
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Same as previous pages */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            padding: 2rem 0;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            padding: 0 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .nav-item {
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            transition: var(--transition);
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-dark);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Tab Navigation */
+        .form-container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-lg);
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-button {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .tab-button:not(.active):hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .form-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .form-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .form-icon.user {
+            background: linear-gradient(135deg, var(--info-color), #60a5fa);
+        }
+
+        .form-icon.customer {
+            background: linear-gradient(135deg, var(--success-color), #34d399);
+        }
+
+        /* Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-section {
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Input Groups */
+        .input-group {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .input-group .form-input {
+            padding-right: 3rem;
+        }
+
+        /* Form Help Text */
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--input-border);
+            transition: var(--transition);
+            border-radius: 32px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(28px);
+        }
+
+        /* Role Selection */
+        .role-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .role-option {
+            background: var(--bg-secondary);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .role-option:hover {
+            border-color: var(--primary-color);
+        }
+
+        .role-option.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .role-option input {
+            display: none;
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .role-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .role-description {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        /* Customer Type Selection */
+        .customer-types {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .customer-type {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .customer-type:hover {
+            border-color: var(--primary-color);
+        }
+
+        .customer-type.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .customer-type input {
+            display: none;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--info-color), #60a5fa);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Validation States */
+        .form-input.error,
+        .form-select.error,
+        .form-textarea.error {
+            border-color: var(--danger-color);
+        }
+
+        .form-input.success,
+        .form-select.success,
+        .form-textarea.success {
+            border-color: var(--success-color);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .success-message {
+            color: var(--success-color);
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .role-selection {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .form-container {
+                padding: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .tab-navigation {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .customer-types {
+                flex-direction: column;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-card {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .form-section {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .form-section:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        /* Password Strength Indicator */
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+
+        .strength-meter {
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: var(--transition);
+            border-radius: 2px;
+        }
+
+        .strength-weak { width: 25%; background: var(--danger-color); }
+        .strength-fair { width: 50%; background: var(--warning-color); }
+        .strength-good { width: 75%; background: var(--info-color); }
+        .strength-strong { width: 100%; background: var(--success-color); }
+
+        .strength-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-flask"></i>
+                    <span>HiLife Tools</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-briefcase"></i>
+                            <span>Jobs</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <i class="fas fa-users"></i>
+                            <span>Users & Customers</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-user-cog"></i>
+                            <span>User Management</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Configuration</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cogs"></i>
+                            <span>Process Templates</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cubes"></i>
+                            <span>Materials</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Quality Control</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Reports</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-history"></i>
+                            <span>Historical Data</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <div class="breadcrumb">
+                            <a href="#">Dashboard</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Management</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Add New User/Customer</span>
+                        </div>
+                        <h1 class="page-title">Add New User or Customer</h1>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-avatar">AD</div>
+                        <div>
+                            <div style="font-weight: 500; color: var(--text-primary);">Admin User</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <!-- Tab Navigation -->
+                <div class="tab-navigation">
+                    <button class="tab-button active" onclick="switchTab('user')">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add New User</span>
+                    </button>
+                    <button class="tab-button" onclick="switchTab('customer')">
+                        <i class="fas fa-building"></i>
+                        <span>Add New Customer</span>
+                    </button>
+                </div>
+
+                <!-- User Form Tab -->
+                <div id="userTab" class="tab-content active">
+                    <div class="form-card">
+                        <div class="form-header">
+                            <div class="form-title">
+                                <div class="form-icon user">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div>
+                                    <div>Create New User Account</div>
+                                    <div style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted); margin-top: 0.25rem;">
+                                        Add a new admin or operator to the system
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="userForm">
+                            <!-- Role Selection -->
+                            <div class="form-section" style="margin-bottom: 2rem;">
+                                <div class="section-title">
+                                    <i class="fas fa-user-shield"></i>
+                                    User Role
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Select User Role</label>
+                                    <div class="role-selection">
+                                        <label class="role-option selected">
+                                            <input type="radio" name="userRole" value="operator" checked>
+                                            <i class="fas fa-hard-hat role-icon"></i>
+                                            <div class="role-title">Operator</div>
+                                            <div class="role-description">Shop floor access, job execution, quality control</div>
+                                        </label>
+                                        <label class="role-option">
+                                            <input type="radio" name="userRole" value="admin">
+                                            <i class="fas fa-crown role-icon"></i>
+                                            <div class="role-title">Administrator</div>
+                                            <div class="role-description">Full system access, user management, configuration</div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <!-- Personal Information -->
+                                <div class="form-section">
+                                    <div class="section-title">
+                                        <i class="fas fa-id-card"></i>
+                                        Personal Information
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="firstName" class="form-label required">First Name</label>
+                                        <div class="input-group">
+                                            <input type="text" id="firstName" name="firstName" class="form-input" 
+                                                   placeholder="Enter first name" required>
+                                            <i class="fas fa-user input-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="lastName" class="form-label required">Last Name</label>
+                                        <div class="input-group">
+                                            <input type="text" id="lastName" name="lastName" class="form-input" 
+                                                   placeholder="Enter last name" required>
+                                            <i class="fas fa-user input-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="userEmail" class="form-label required">Email Address</label>
+                                        <div class="input-group">
+                                            <input type="email" id="userEmail" name="userEmail" class="form-input" 
+                                                   placeholder="user@hilife-tools.com" required>
+                                            <i class="fas fa-envelope input-icon"></i>
+                                        </div>
+                                        <div class="form-help">This will be used for login and notifications</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="userPhone" class="form-label">Phone Number</label>
+                                        <div class="input-group">
+                                            <input type="tel" id="userPhone" name="userPhone" class="form-input" 
+                                                   placeholder="+353 1 234 5678">
+                                            <i class="fas fa-phone input-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Account Settings -->
+                                <div class="form-section">
+                                    <div class="section-title">
+                                        <i class="fas fa-key"></i>
+                                        Account Settings
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="username" class="form-label required">Username</label>
+                                        <div class="input-group">
+                                            <input type="text" id="username" name="username" class="form-input" 
+                                                   placeholder="Enter username" required>
+                                            <i class="fas fa-at input-icon"></i>
+                                        </div>
+                                        <div class="form-help">Must be unique and at least 3 characters</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="userPassword" class="form-label required">Password</label>
+                                        <div class="input-group">
+                                            <input type="password" id="userPassword" name="userPassword" class="form-input" 
+                                                   placeholder="Enter secure password" required>
+                                            <i class="fas fa-lock input-icon"></i>
+                                        </div>
+                                        <div class="password-strength">
+                                            <div class="strength-meter">
+                                                <div class="strength-fill strength-weak"></div>
+                                            </div>
+                                            <div class="strength-text">Password strength: Weak</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="confirmPassword" class="form-label required">Confirm Password</label>
+                                        <div class="input-group">
+                                            <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" 
+                                                   placeholder="Confirm password" required>
+                                            <i class="fas fa-lock input-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Account Status</label>
+                                        <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem;">
+                                            <label class="toggle-switch">
+                                                <input type="checkbox" id="userActive" name="userActive" checked>
+                                                <span class="slider"></span>
+                                            </label>
+                                            <span class="form-help">Account is active and can login</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Information -->
+                            <div class="form-section" style="margin-bottom: 2rem;">
+                                <div class="section-title">
+                                    <i class="fas fa-info-circle"></i>
+                                    Additional Information
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="userDepartment" class="form-label">Department</label>
+                                    <select id="userDepartment" name="userDepartment" class="form-select">
+                                        <option value="">Select department</option>
+                                        <option value="production">Production</option>
+                                        <option value="quality">Quality Control</option>
+                                        <option value="management">Management</option>
+                                        <option value="maintenance">Maintenance</option>
+                                        <option value="administration">Administration</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="userNotes" class="form-label">Notes</label>
+                                    <textarea id="userNotes" name="userNotes" class="form-textarea" 
+                                              placeholder="Enter any additional notes about this user..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <div>
+                                    <button type="button" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i>
+                                        Cancel
+                                    </button>
+                                </div>
+                                
+                                <div style="display: flex; gap: 1rem;">
+                                    <button type="button" class="btn btn-info" onclick="generatePassword()">
+                                        <i class="fas fa-random"></i>
+                                        Generate Password
+                                    </button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-user-plus"></i>
+                                        Create User
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Customer Form Tab -->
+                <div id="customerTab" class="tab-content">
+                    <div class="form-card">
+                        <div class="form-header">
+                            <div class="form-title">
+                                <div class="form-icon customer">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div>
+                                    <div>Create New Customer</div>
+                                    <div style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted); margin-top: 0.25rem;">
+                                        Add a new external customer to the system
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="customerForm">
+                            <!-- Customer Type -->
+                            <div class="form-section" style="margin-bottom: 2rem;">
+                                <div class="section-title">
+                                    <i class="fas fa-tags"></i>
+                                    Customer Type
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Customer Classification</label>
+                                    <div class="customer-types">
+                                        <label class="customer-type selected">
+                                            <input type="radio" name="customerType" value="standard" checked>
+                                            <div><i class="fas fa-industry" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i></div>
+                                            <div style="font-weight: 600;">Standard</div>
+                                            <div style="font-size: 0.75rem; margin-top: 0.25rem;">General manufacturing</div>
+                                        </label>
+                                        <label class="customer-type">
+                                            <input type="radio" name="customerType" value="medical">
+                                            <div><i class="fas fa-heartbeat" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i></div>
+                                            <div style="font-weight: 600;">Medical Device</div>
+                                            <div style="font-size: 0.75rem; margin-top: 0.25rem;">Requires special handling</div>
+                                        </label>
+                                    </div>
+                                    <div class="form-help">Medical device customers require additional quality controls and documentation</div>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <!-- Company Information -->
+                                <div class="form-section">
+                                    <div class="section-title">
+                                        <i class="fas fa-building"></i>
+                                        Company Information
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="companyName" class="form-label required">Company Name</label>
+                                        <div class="input-group">
+                                            <input type="text" id="companyName" name="companyName" class="form-input" 
+                                                   placeholder="Enter company name" required>
+                                            <i class="fas fa-building input-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="industry" class="form-label">Industry</label>
+                                        <select id="industry" name="industry" class="form-select">
+                                            <option value="">Select industry</option>
+                                            <option value="automotive">Automotive</option>
+                                            <option value="aerospace">Aerospace</option>
+                                            <option value="medical">Medical Devices</option>
+                                            <option value="manufacturing">General Manufacturing</option>
+                                            <option value="energy">Energy & Power</option>
+                                            <option value="defense">Defense</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="companySize" class="form-label">Company Size</label>
+                                        <select id="companySize" name="companySize" class="form-select">
+                                            <option value="">Select size</option>
+                                            <option value="startup">Startup (1-10 employees)</option>
+                                            <option value="small">Small (11-50 employees)</option>
+                                            <option value="medium">Medium (51-200 employees)</option>
+                                            <option value="large">Large (201+ employees)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="website" class="form-label">Website</label>
+                                        <div class="input-group">
+                                            <input type="url" id="website" name="website" class="form-input" 
+                                                   placeholder="https://www.company.com">
+                                            <i class="fas fa-globe input-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Primary Contact -->
+                                <div class="form-section">
+                                    <div class="section-title">
+                                        <i class="fas fa-user-tie"></i>
+                                        Primary Contact
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="contactName" class="form-label required">Contact Person</label>
+                                        <div class="input-group">
+                                            <input type="text" id="contactName" name="contactName" class="form-input" 
+                                                   placeholder="Full name" required>
+                                            <i class="fas fa-user input-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="contactTitle" class="form-label">Job Title</label>
+                                        <input type="text" id="contactTitle" name="contactTitle" class="form-input" 
+                                               placeholder="e.g., Procurement Manager">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="contactEmail" class="form-label required">Email Address</label>
+                                        <div class="input-group">
+                                            <input type="email" id="contactEmail" name="contactEmail" class="form-input" 
+                                                   placeholder="contact@company.com" required>
+                                            <i class="fas fa-envelope input-icon"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="contactPhone" class="form-label required">Phone Number</label>
+                                        <div class="input-group">
+                                            <input type="tel" id="contactPhone" name="contactPhone" class="form-input" 
+                                                   placeholder="+353 1 234 5678" required>
+                                            <i class="fas fa-phone input-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Address Information -->
+                            <div class="form-section" style="margin-bottom: 2rem;">
+                                <div class="section-title">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Address Information
+                                </div>
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="addressLine1" class="form-label required">Address Line 1</label>
+                                        <input type="text" id="addressLine1" name="addressLine1" class="form-input" 
+                                               placeholder="Street address" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="addressLine2" class="form-label">Address Line 2</label>
+                                        <input type="text" id="addressLine2" name="addressLine2" class="form-input" 
+                                               placeholder="Apartment, suite, etc.">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="city" class="form-label required">City</label>
+                                        <input type="text" id="city" name="city" class="form-input" 
+                                               placeholder="City" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="county" class="form-label">County/State</label>
+                                        <input type="text" id="county" name="county" class="form-input" 
+                                               placeholder="County or State">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="postalCode" class="form-label">Postal Code</label>
+                                        <input type="text" id="postalCode" name="postalCode" class="form-input" 
+                                               placeholder="Postal code">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="country" class="form-label required">Country</label>
+                                        <select id="country" name="country" class="form-select" required>
+                                            <option value="">Select country</option>
+                                            <option value="IE" selected>Ireland</option>
+                                            <option value="GB">United Kingdom</option>
+                                            <option value="US">United States</option>
+                                            <option value="DE">Germany</option>
+                                            <option value="FR">France</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Special Requirements -->
+                            <div class="form-section" style="margin-bottom: 2rem;">
+                                <div class="section-title">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Special Requirements & Notes
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="specialRequirements" class="form-label">Special Requirements</label>
+                                    <textarea id="specialRequirements" name="specialRequirements" class="form-textarea" 
+                                              placeholder="Enter any special handling requirements, certifications needed, or process restrictions..."></textarea>
+                                    <div class="form-help">Include any specific quality standards, certifications, or special handling requirements</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="customerNotes" class="form-label">General Notes</label>
+                                    <textarea id="customerNotes" name="customerNotes" class="form-textarea" 
+                                              placeholder="Enter any additional notes about this customer..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <div>
+                                    <button type="button" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i>
+                                        Cancel
+                                    </button>
+                                </div>
+                                
+                                <div style="display: flex; gap: 1rem;">
+                                    <button type="button" class="btn btn-primary" onclick="previewCustomer()">
+                                        <i class="fas fa-eye"></i>
+                                        Preview
+                                    </button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-building"></i>
+                                        Create Customer
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        // Sidebar Toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        });
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.tab-button').classList.add('active');
+
+            // Update tab content
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // Role Selection
+        const roleOptions = document.querySelectorAll('.role-option');
+        roleOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                roleOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+
+        // Customer Type Selection
+        const customerTypes = document.querySelectorAll('.customer-type');
+        customerTypes.forEach(type => {
+            type.addEventListener('click', () => {
+                customerTypes.forEach(t => t.classList.remove('selected'));
+                type.classList.add('selected');
+            });
+        });
+
+        // Password Strength Checker
+        const passwordField = document.getElementById('userPassword');
+        const strengthMeter = document.querySelector('.strength-fill');
+        const strengthText = document.querySelector('.strength-text');
+
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            let strengthLabel = 'Very Weak';
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            strengthMeter.className = 'strength-fill';
+            
+            switch (strength) {
+                case 0:
+                case 1:
+                    strengthMeter.classList.add('strength-weak');
+                    strengthLabel = 'Weak';
+                    break;
+                case 2:
+                    strengthMeter.classList.add('strength-fair');
+                    strengthLabel = 'Fair';
+                    break;
+                case 3:
+                case 4:
+                    strengthMeter.classList.add('strength-good');
+                    strengthLabel = 'Good';
+                    break;
+                case 5:
+                    strengthMeter.classList.add('strength-strong');
+                    strengthLabel = 'Strong';
+                    break;
+            }
+            
+            strengthText.textContent = `Password strength: ${strengthLabel}`;
+        }
+
+        passwordField.addEventListener('input', (e) => {
+            checkPasswordStrength(e.target.value);
+        });
+
+        // Password Generator
+        function generatePassword() {
+            const length = 12;
+            const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+            let password = "";
+            
+            for (let i = 0; i < length; i++) {
+                password += charset.charAt(Math.floor(Math.random() * charset.length));
+            }
+            
+            passwordField.value = password;
+            document.getElementById('confirmPassword').value = password;
+            checkPasswordStrength(password);
+        }
+
+        // Form Validation
+        function validateField(field) {
+            const value = field.value.trim();
+            const isValid = field.checkValidity() && value !== '';
+            
+            field.classList.remove('error', 'success');
+            
+            // Remove existing messages
+            const existingError = field.parentNode.querySelector('.error-message');
+            const existingSuccess = field.parentNode.querySelector('.success-message');
+            if (existingError) existingError.remove();
+            if (existingSuccess) existingSuccess.remove();
+            
+            if (!isValid && field.classList.contains('touched')) {
+                field.classList.add('error');
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'error-message';
+                errorMsg.innerHTML = `<i class="fas fa-exclamation-circle"></i>This field is required`;
+                field.parentNode.appendChild(errorMsg);
+            } else if (isValid && field.classList.contains('touched')) {
+                field.classList.add('success');
+                const successMsg = document.createElement('div');
+                successMsg.className = 'success-message';
+                successMsg.innerHTML = `<i class="fas fa-check-circle"></i>Valid`;
+                field.parentNode.appendChild(successMsg);
+            }
+            
+            return isValid;
+        }
+
+        // Add validation to all required fields
+        const userRequiredFields = document.querySelectorAll('#userForm [required]');
+        const customerRequiredFields = document.querySelectorAll('#customerForm [required]');
+
+        [...userRequiredFields, ...customerRequiredFields].forEach(field => {
+            field.addEventListener('blur', () => {
+                field.classList.add('touched');
+                validateField(field);
+            });
+            
+            field.addEventListener('input', () => {
+                if (field.classList.contains('touched')) {
+                    validateField(field);
+                }
+            });
+        });
+
+        // Username formatting
+        const usernameField = document.getElementById('username');
+        usernameField.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, '');
+        });
+
+        // Password confirmation
+        const confirmPasswordField = document.getElementById('confirmPassword');
+        confirmPasswordField.addEventListener('input', () => {
+            const password = passwordField.value;
+            const confirm = confirmPasswordField.value;
+            
+            confirmPasswordField.classList.remove('error', 'success');
+            const existingMsg = confirmPasswordField.parentNode.querySelector('.error-message, .success-message');
+            if (existingMsg) existingMsg.remove();
+            
+            if (confirm && password !== confirm) {
+                confirmPasswordField.classList.add('error');
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'error-message';
+                errorMsg.innerHTML = `<i class="fas fa-exclamation-circle"></i>Passwords do not match`;
+                confirmPasswordField.parentNode.appendChild(errorMsg);
+            } else if (confirm && password === confirm) {
+                confirmPasswordField.classList.add('success');
+                const successMsg = document.createElement('div');
+                successMsg.className = 'success-message';
+                successMsg.innerHTML = `<i class="fas fa-check-circle"></i>Passwords match`;
+                confirmPasswordField.parentNode.appendChild(successMsg);
+            }
+        });
+
+        // Preview Customer
+        function previewCustomer() {
+            const formData = new FormData(document.getElementById('customerForm'));
+            const customerData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                customerData[key] = value;
+            }
+            
+            console.log('Customer Preview:', customerData);
+            alert('Customer preview logged to console. In a real application, this would open a preview modal.');
+        }
+
+        // Form Submissions
+        document.getElementById('userForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let isValid = true;
+            userRequiredFields.forEach(field => {
+                field.classList.add('touched');
+                if (!validateField(field)) {
+                    isValid = false;
+                }
+            });
+            
+            // Check password match
+            if (passwordField.value !== confirmPasswordField.value) {
+                isValid = false;
+                alert('Passwords do not match');
+                return;
+            }
+            
+            if (!isValid) {
+                alert('Please fix the validation errors before submitting.');
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            const userData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                userData[key] = value;
+            }
+            
+            console.log('Creating User:', userData);
+            alert('User created successfully! Login credentials have been sent via email.');
+        });
+
+        document.getElementById('customerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let isValid = true;
+            customerRequiredFields.forEach(field => {
+                field.classList.add('touched');
+                if (!validateField(field)) {
+                    isValid = false;
+                }
+            });
+            
+            if (!isValid) {
+                alert('Please fix the validation errors before submitting.');
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            const customerData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                customerData[key] = value;
+            }
+            
+            console.log('Creating Customer:', customerData);
+            alert('Customer created successfully! Redirecting to customer list...');
+        });
+
+        // Mobile responsiveness
+        function handleResize() {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize();
+    </script>
+</body>
+</html>

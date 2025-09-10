@@ -1,0 +1,12 @@
+<svg id="add" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <g id="Group_31" data-name="Group 31">
+    <g id="Group_30" data-name="Group 30">
+      <path id="Path_25" data-name="Path 25" d="M14,0A14,14,0,1,0,28,14,14.015,14.015,0,0,0,14,0Zm0,25.831A11.831,11.831,0,1,1,25.831,14,11.845,11.845,0,0,1,14,25.831Z" fill="#fff"/>
+    </g>
+  </g>
+  <g id="Group_33" data-name="Group 33" transform="translate(7.493 7.396)">
+    <g id="Group_32" data-name="Group 32">
+      <path id="Path_26" data-name="Path 26" d="M148.951,140.66h-4.338v-4.338a1.084,1.084,0,1,0-2.169,0v4.338h-4.338a1.084,1.084,0,0,0,0,2.169h4.338v4.338a1.084,1.084,0,1,0,2.169,0v-4.338h4.338a1.084,1.084,0,1,0,0-2.169Z" transform="translate(-137.022 -135.238)" fill="#fff"/>
+    </g>
+  </g>
+</svg>

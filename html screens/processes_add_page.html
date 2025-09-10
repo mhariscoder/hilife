@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Process - HiLife Tools Lab Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            
+            --border-color: #334155;
+            --input-bg: #1e293b;
+            --input-border: #475569;
+            --input-focus: #667eea;
+            
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Same as previous pages */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            padding: 2rem 0;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            padding: 0 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .nav-item {
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            transition: var(--transition);
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-dark);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Form Container */
+        .form-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .form-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, var(--warning-color), #fbbf24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        /* Process Type Selection */
+        .process-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .process-type {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .process-type:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .process-type.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .process-type input {
+            display: none;
+        }
+
+        .process-type-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .process-type-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .process-type-description {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        /* Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-section {
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Input Groups */
+        .input-group {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .input-group .form-input {
+            padding-right: 3rem;
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        /* Form Help Text */
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Range Inputs */
+        .range-group {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .range-separator {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--input-border);
+            transition: var(--transition);
+            border-radius: 32px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(28px);
+        }
+
+        /* Parameter Builder */
+        .parameter-builder {
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .parameter-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+        }
+
+        .remove-parameter {
+            background: var(--danger-color);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .remove-parameter:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .add-parameter {
+            background: var(--success-color);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .add-parameter:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Quality checkpoints */
+        .checkpoint-list {
+            space-y: 1rem;
+        }
+
+        .checkpoint-item {
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkpoint-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #fbbf24);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Validation States */
+        .form-input.error,
+        .form-select.error,
+        .form-textarea.error {
+            border-color: var(--danger-color);
+        }
+
+        .form-input.success,
+        .form-select.success,
+        .form-textarea.success {
+            border-color: var(--success-color);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .success-message {
+            color: var(--success-color);
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Temperature Visual */
+        .temp-visual {
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #0abde3);
+            height: 8px;
+            border-radius: 4px;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .temp-marker {
+            position: absolute;
+            width: 3px;
+            height: 16px;
+            background: var(--text-primary);
+            top: -4px;
+            border-radius: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .process-types {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .form-container {
+                padding: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .parameter-item {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .range-group {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .process-types {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes tempPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .form-card {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .form-section {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .form-section:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .form-section:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .temp-visual {
+            animation: tempPulse 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-flask"></i>
+                    <span>HiLife Tools</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-briefcase"></i>
+                            <span>Jobs</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Customers</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-user-cog"></i>
+                            <span>Users</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Configuration</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <i class="fas fa-cogs"></i>
+                            <span>Process Templates</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cubes"></i>
+                            <span>Materials</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Quality Control</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Reports</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-history"></i>
+                            <span>Historical Data</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <div class="breadcrumb">
+                            <a href="#">Dashboard</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Configuration</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Processes</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Add New Process</span>
+                        </div>
+                        <h1 class="page-title">Add New Process</h1>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-avatar">AD</div>
+                        <div>
+                            <div style="font-weight: 500; color: var(--text-primary);">Admin User</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <div class="form-card">
+                    <div class="form-header">
+                        <div class="form-title">
+                            <div class="form-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div>
+                                <div>Create New Heat Treatment Process</div>
+                                <div style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted); margin-top: 0.25rem;">
+                                    Define a heat treatment process step for use in process templates
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="processForm">
+                        <!-- Process Type Selection -->
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="margin-bottom: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem;">
+                                <i class="fas fa-layer-group" style="color: var(--primary-color);"></i>
+                                Process Type
+                            </h3>
+                            <div class="process-types">
+                                <label class="process-type selected">
+                                    <input type="radio" name="processType" value="hardening" checked>
+                                    <i class="fas fa-hammer process-type-icon"></i>
+                                    <div class="process-type-title">Hardening</div>
+                                    <div class="process-type-description">Increase material hardness through controlled heating and rapid cooling</div>
+                                </label>
+                                <label class="process-type">
+                                    <input type="radio" name="processType" value="tempering">
+                                    <i class="fas fa-thermometer-half process-type-icon"></i>
+                                    <div class="process-type-title">Tempering</div>
+                                    <div class="process-type-description">Reduce brittleness and improve toughness after hardening</div>
+                                </label>
+                                <label class="process-type">
+                                    <input type="radio" name="processType" value="annealing">
+                                    <i class="fas fa-snowflake process-type-icon"></i>
+                                    <div class="process-type-title">Annealing</div>
+                                    <div class="process-type-description">Soften material and relieve internal stresses</div>
+                                </label>
+                                <label class="process-type">
+                                    <input type="radio" name="processType" value="quenching">
+                                    <i class="fas fa-tint process-type-icon"></i>
+                                    <div class="process-type-title">Quenching</div>
+                                    <div class="process-type-description">Rapid cooling to lock in material structure</div>
+                                </label>
+                                <label class="process-type">
+                                    <input type="radio" name="processType" value="normalizing">
+                                    <i class="fas fa-balance-scale process-type-icon"></i>
+                                    <div class="process-type-title">Normalizing</div>
+                                    <div class="process-type-description">Refine grain structure and improve uniformity</div>
+                                </label>
+                                <label class="process-type">
+                                    <input type="radio" name="processType" value="stress-relief">
+                                    <i class="fas fa-spa process-type-icon"></i>
+                                    <div class="process-type-title">Stress Relief</div>
+                                    <div class="process-type-description">Remove residual stresses without changing structure</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <!-- Basic Information Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-info-circle"></i>
+                                    Basic Information
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="processCode" class="form-label required">Process Code</label>
+                                    <div class="input-group">
+                                        <input type="text" id="processCode" name="processCode" class="form-input" 
+                                               placeholder="e.g., HDN-001, TMP-002" required>
+                                        <i class="fas fa-barcode input-icon"></i>
+                                    </div>
+                                    <div class="form-help">Unique identifier for this process</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="processName" class="form-label required">Process Name</label>
+                                    <input type="text" id="processName" name="processName" class="form-input" 
+                                           placeholder="e.g., Primary Hardening, Tempering Stage 1" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="processCategory" class="form-label required">Category</label>
+                                    <select id="processCategory" name="processCategory" class="form-select" required>
+                                        <option value="">Select category</option>
+                                        <option value="heat-treatment">Heat Treatment</option>
+                                        <option value="cooling">Cooling Process</option>
+                                        <option value="surface-treatment">Surface Treatment</option>
+                                        <option value="quality-control">Quality Control</option>
+                                        <option value="preparation">Preparation</option>
+                                        <option value="finishing">Finishing</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Process Status</label>
+                                    <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem;">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="isActive" name="isActive" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span class="form-help">Process is active and available for use</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Temperature Parameters -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-thermometer-full"></i>
+                                    Temperature Parameters
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="targetTemp" class="form-label required">Target Temperature (°C)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="targetTemp" name="targetTemp" class="form-input" 
+                                               placeholder="e.g., 850" min="0" max="1500" required>
+                                        <span class="input-unit">°C</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Temperature Range (°C)</label>
+                                    <div class="range-group">
+                                        <div class="input-group">
+                                            <input type="number" id="minTemp" name="minTemp" class="form-input" 
+                                                   placeholder="Min" min="0">
+                                            <span class="input-unit">°C</span>
+                                        </div>
+                                        <span class="range-separator">to</span>
+                                        <div class="input-group">
+                                            <input type="number" id="maxTemp" name="maxTemp" class="form-input" 
+                                                   placeholder="Max" min="0">
+                                            <span class="input-unit">°C</span>
+                                        </div>
+                                    </div>
+                                    <div class="temp-visual">
+                                        <div class="temp-marker" style="left: 50%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="heatingRate" class="form-label">Heating Rate (°C/min)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="heatingRate" name="heatingRate" class="form-input" 
+                                               placeholder="e.g., 10" min="0" step="0.1">
+                                        <span class="input-unit">°C/min</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="coolingRate" class="form-label">Cooling Rate (°C/min)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="coolingRate" name="coolingRate" class="form-input" 
+                                               placeholder="e.g., 5" min="0" step="0.1">
+                                        <span class="input-unit">°C/min</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Time Parameters -->
+                        <div class="form-grid">
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-clock"></i>
+                                    Time Parameters
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="holdTime" class="form-label required">Hold Time (minutes)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="holdTime" name="holdTime" class="form-input" 
+                                               placeholder="e.g., 60" min="0" required>
+                                        <span class="input-unit">min</span>
+                                    </div>
+                                    <div class="form-help">Time to maintain target temperature</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="totalDuration" class="form-label">Estimated Total Duration (minutes)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="totalDuration" name="totalDuration" class="form-input" 
+                                               placeholder="e.g., 120" min="0" readonly>
+                                        <span class="input-unit">min</span>
+                                    </div>
+                                    <div class="form-help">Automatically calculated from heating, hold, and cooling times</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="toleranceTime" class="form-label">Time Tolerance (±minutes)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="toleranceTime" name="toleranceTime" class="form-input" 
+                                               placeholder="e.g., 5" min="0">
+                                        <span class="input-unit">±min</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quality Parameters -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Quality Parameters
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="expectedHardness" class="form-label">Expected Hardness (MPA)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="expectedHardness" name="expectedHardness" class="form-input" 
+                                               placeholder="e.g., 2.5" step="0.1" min="0">
+                                        <span class="input-unit">MPA</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="hardnessTolerance" class="form-label">Hardness Tolerance (±MPA)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="hardnessTolerance" name="hardnessTolerance" class="form-input" 
+                                               placeholder="e.g., 0.2" step="0.1" min="0">
+                                        <span class="input-unit">±MPA</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="qualityCheckpoint" class="form-label">Quality Checkpoint</label>
+                                    <select id="qualityCheckpoint" name="qualityCheckpoint" class="form-select">
+                                        <option value="">Select checkpoint type</option>
+                                        <option value="pre-process">Pre-Process Check</option>
+                                        <option value="mid-process">Mid-Process Check</option>
+                                        <option value="post-process">Post-Process Check</option>
+                                        <option value="final-inspection">Final Inspection</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Quality Control Actions</label>
+                                    <div class="checkpoint-list">
+                                        <div class="checkpoint-item">
+                                            <div class="checkpoint-toggle">
+                                                <input type="checkbox" id="requireHardnessTest" name="requireHardnessTest">
+                                                <label for="requireHardnessTest">Require hardness measurement</label>
+                                            </div>
+                                        </div>
+                                        <div class="checkpoint-item">
+                                            <div class="checkpoint-toggle">
+                                                <input type="checkbox" id="requireVisualInspection" name="requireVisualInspection">
+                                                <label for="requireVisualInspection">Require visual inspection</label>
+                                            </div>
+                                        </div>
+                                        <div class="checkpoint-item">
+                                            <div class="checkpoint-toggle">
+                                                <input type="checkbox" id="requirePhotos" name="requirePhotos">
+                                                <label for="requirePhotos">Require photo documentation</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Equipment & Safety -->
+                        <div class="form-grid">
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-cogs"></i>
+                                    Equipment Requirements
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="requiredEquipment" class="form-label">Required Equipment</label>
+                                    <select id="requiredEquipment" name="requiredEquipment" class="form-select">
+                                        <option value="">Select equipment type</option>
+                                        <option value="furnace-1">Heat Treatment Furnace #1</option>
+                                        <option value="furnace-2">Heat Treatment Furnace #2</option>
+                                        <option value="quench-tank">Quench Tank</option>
+                                        <option value="tempering-oven">Tempering Oven</option>
+                                        <option value="controlled-atmosphere">Controlled Atmosphere Chamber</option>
+                                        <option value="any">Any Available Equipment</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="atmosphere" class="form-label">Atmosphere Requirement</label>
+                                    <select id="atmosphere" name="atmosphere" class="form-select">
+                                        <option value="">Select atmosphere</option>
+                                        <option value="air">Normal Air</option>
+                                        <option value="nitrogen">Nitrogen</option>
+                                        <option value="argon">Argon</option>
+                                        <option value="hydrogen">Hydrogen</option>
+                                        <option value="vacuum">Vacuum</option>
+                                        <option value="controlled">Controlled Atmosphere</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="quenchingMedium" class="form-label">Quenching Medium</label>
+                                    <select id="quenchingMedium" name="quenchingMedium" class="form-select">
+                                        <option value="">Select medium</option>
+                                        <option value="water">Water</option>
+                                        <option value="oil">Oil</option>
+                                        <option value="air">Air</option>
+                                        <option value="salt-bath">Salt Bath</option>
+                                        <option value="polymer">Polymer Solution</option>
+                                        <option value="not-applicable">Not Applicable</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Safety & Precautions
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="safetyLevel" class="form-label required">Safety Level</label>
+                                    <select id="safetyLevel" name="safetyLevel" class="form-select" required>
+                                        <option value="">Select safety level</option>
+                                        <option value="standard">Standard</option>
+                                        <option value="elevated">Elevated Caution</option>
+                                        <option value="high-risk">High Risk</option>
+                                        <option value="extreme">Extreme Caution</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="requiredPpe" class="form-label">Required PPE</label>
+                                    <textarea id="requiredPpe" name="requiredPpe" class="form-textarea" 
+                                              placeholder="List required personal protective equipment..."></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="safetyNotes" class="form-label">Safety Notes</label>
+                                    <textarea id="safetyNotes" name="safetyNotes" class="form-textarea" 
+                                              placeholder="Enter important safety considerations and warnings..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom Parameters -->
+                        <div class="form-section" style="margin-bottom: 2rem;">
+                            <div class="section-title">
+                                <i class="fas fa-plus-circle"></i>
+                                Custom Parameters
+                            </div>
+
+                            <div class="parameter-builder">
+                                <div id="parametersList">
+                                    <div class="parameter-item">
+                                        <div class="form-group">
+                                            <label class="form-label">Parameter Name</label>
+                                            <input type="text" class="form-input" placeholder="e.g., Pressure">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Value</label>
+                                            <input type="text" class="form-input" placeholder="e.g., 2.5">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Unit</label>
+                                            <input type="text" class="form-input" placeholder="e.g., bar">
+                                        </div>
+                                        <button type="button" class="remove-parameter" onclick="removeParameter(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <button type="button" class="add-parameter" onclick="addParameter()">
+                                    <i class="fas fa-plus"></i>
+                                    Add Parameter
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="form-section" style="margin-bottom: 2rem;">
+                            <div class="section-title">
+                                <i class="fas fa-list-ol"></i>
+                                Process Instructions
+                            </div>
+
+                            <div class="form-group">
+                                <label for="operatorInstructions" class="form-label">Operator Instructions</label>
+                                <textarea id="operatorInstructions" name="operatorInstructions" class="form-textarea" 
+                                          placeholder="Enter step-by-step instructions for operators..."></textarea>
+                                <div class="form-help">Detailed instructions that operators will see during process execution</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="adminNotes" class="form-label">Admin Notes</label>
+                                <textarea id="adminNotes" name="adminNotes" class="form-textarea" 
+                                          placeholder="Enter internal notes for administrators..."></textarea>
+                                <div class="form-help">Internal notes visible only to administrators</div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <div>
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i>
+                                    Cancel
+                                </button>
+                            </div>
+                            
+                            <div style="display: flex; gap: 1rem;">
+                                <button type="button" class="btn btn-warning" onclick="validateProcess()">
+                                    <i class="fas fa-check-circle"></i>
+                                    Validate
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="previewProcess()">
+                                    <i class="fas fa-eye"></i>
+                                    Preview
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i>
+                                    Save Process
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        // Sidebar Toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        });
+
+        // Process Type Selection
+        const processTypes = document.querySelectorAll('.process-type');
+        processTypes.forEach(type => {
+            type.addEventListener('click', () => {
+                processTypes.forEach(t => t.classList.remove('selected'));
+                type.classList.add('selected');
+                
+                // Update process name placeholder based on type
+                const processTypeValue = type.querySelector('input').value;
+                const processNameField = document.getElementById('processName');
+                const processCodeField = document.getElementById('processCode');
+                
+                updateFieldsBasedOnType(processTypeValue, processNameField, processCodeField);
+            });
+        });
+
+        function updateFieldsBasedOnType(type, nameField, codeField) {
+            const typeConfig = {
+                'hardening': {
+                    name: 'Primary Hardening',
+                    code: 'HDN-001',
+                    temp: 850
+                },
+                'tempering': {
+                    name: 'Tempering Stage 1',
+                    code: 'TMP-001',
+                    temp: 450
+                },
+                'annealing': {
+                    name: 'Full Annealing',
+                    code: 'ANL-001',
+                    temp: 750
+                },
+                'quenching': {
+                    name: 'Water Quench',
+                    code: 'QNC-001',
+                    temp: 25
+                },
+                'normalizing': {
+                    name: 'Normalizing Treatment',
+                    code: 'NRM-001',
+                    temp: 900
+                },
+                'stress-relief': {
+                    name: 'Stress Relief',
+                    code: 'STR-001',
+                    temp: 650
+                }
+            };
+
+            if (typeConfig[type]) {
+                nameField.placeholder = `e.g., ${typeConfig[type].name}`;
+                codeField.placeholder = `e.g., ${typeConfig[type].code}`;
+                document.getElementById('targetTemp').placeholder = typeConfig[type].temp.toString();
+            }
+        }
+
+        // Process Code formatting
+        const processCodeField = document.getElementById('processCode');
+        processCodeField.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        });
+
+        // Temperature visual update
+        const targetTempField = document.getElementById('targetTemp');
+        const minTempField = document.getElementById('minTemp');
+        const maxTempField = document.getElementById('maxTemp');
+        const tempMarker = document.querySelector('.temp-marker');
+
+        function updateTempVisual() {
+            const target = parseFloat(targetTempField.value) || 0;
+            const min = parseFloat(minTempField.value) || 0;
+            const max = parseFloat(maxTempField.value) || 1500;
+            
+            if (target && max > min) {
+                const percentage = ((target - min) / (max - min)) * 100;
+                tempMarker.style.left = `${Math.max(0, Math.min(100, percentage))}%`;
+            }
+        }
+
+        [targetTempField, minTempField, maxTempField].forEach(field => {
+            field.addEventListener('input', updateTempVisual);
+        });
+
+        // Duration calculation
+        const heatingRateField = document.getElementById('heatingRate');
+        const holdTimeField = document.getElementById('holdTime');
+        const coolingRateField = document.getElementById('coolingRate');
+        const totalDurationField = document.getElementById('totalDuration');
+
+        function calculateTotalDuration() {
+            const heatingRate = parseFloat(heatingRateField.value) || 0;
+            const holdTime = parseFloat(holdTimeField.value) || 0;
+            const coolingRate = parseFloat(coolingRateField.value) || 0;
+            const targetTemp = parseFloat(targetTempField.value) || 0;
+            
+            if (heatingRate && coolingRate && targetTemp) {
+                const heatingTime = targetTemp / heatingRate;
+                const coolingTime = targetTemp / coolingRate;
+                const total = heatingTime + holdTime + coolingTime;
+                totalDurationField.value = Math.round(total);
+            }
+        }
+
+        [heatingRateField, holdTimeField, coolingRateField, targetTempField].forEach(field => {
+            field.addEventListener('input', calculateTotalDuration);
+        });
+
+        // Custom Parameters Management
+        function addParameter() {
+            const parametersList = document.getElementById('parametersList');
+            const parameterItem = document.createElement('div');
+            parameterItem.className = 'parameter-item';
+            parameterItem.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label">Parameter Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Pressure">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Value</label>
+                    <input type="text" class="form-input" placeholder="e.g., 2.5">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Unit</label>
+                    <input type="text" class="form-input" placeholder="e.g., bar">
+                </div>
+                <button type="button" class="remove-parameter" onclick="removeParameter(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            parametersList.appendChild(parameterItem);
+        }
+
+        function removeParameter(button) {
+            const parameterItem = button.closest('.parameter-item');
+            parameterItem.remove();
+        }
+
+        // Validation
+        function validateProcess() {
+            const requiredFields = document.querySelectorAll('[required]');
+            let isValid = true;
+            let errors = [];
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    errors.push(`${field.name || field.id} is required`);
+                }
+            });
+
+            // Temperature validation
+            const target = parseFloat(targetTempField.value);
+            const min = parseFloat(minTempField.value);
+            const max = parseFloat(maxTempField.value);
+
+            if (min && max && min >= max) {
+                isValid = false;
+                errors.push('Minimum temperature must be less than maximum temperature');
+            }
+
+            if (target && min && max && (target < min || target > max)) {
+                isValid = false;
+                errors.push('Target temperature must be within the specified range');
+            }
+
+            if (isValid) {
+                alert('Process validation passed! All parameters are valid.');
+            } else {
+                alert('Validation errors found:\n\n' + errors.join('\n'));
+            }
+
+            return isValid;
+        }
+
+        // Preview Process
+        function previewProcess() {
+            const formData = new FormData(document.getElementById('processForm'));
+            const processData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                processData[key] = value;
+            }
+            
+            // Collect custom parameters
+            const parameters = [];
+            const parameterItems = document.querySelectorAll('.parameter-item');
+            parameterItems.forEach(item => {
+                const inputs = item.querySelectorAll('.form-input');
+                if (inputs[0] && inputs[0].value && inputs[1] && inputs[1].value) {
+                    parameters.push({
+                        name: inputs[0].value,
+                        value: inputs[1].value,
+                        unit: inputs[2] ? inputs[2].value : ''
+                    });
+                }
+            });
+            processData.customParameters = parameters;
+            
+            console.log('Process Preview:', processData);
+            alert('Process preview logged to console. In a real application, this would open a detailed preview modal.');
+        }
+
+        // Form Validation
+        function validateField(field) {
+            const value = field.value.trim();
+            const isValid = field.checkValidity() && value !== '';
+            
+            field.classList.remove('error', 'success');
+            
+            // Remove existing messages
+            const existingError = field.parentNode.querySelector('.error-message');
+            const existingSuccess = field.parentNode.querySelector('.success-message');
+            if (existingError) existingError.remove();
+            if (existingSuccess) existingSuccess.remove();
+            
+            if (!isValid && field.classList.contains('touched')) {
+                field.classList.add('error');
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'error-message';
+                errorMsg.innerHTML = `<i class="fas fa-exclamation-circle"></i>This field is required`;
+                field.parentNode.appendChild(errorMsg);
+            } else if (isValid && field.classList.contains('touched')) {
+                field.classList.add('success');
+                const successMsg = document.createElement('div');
+                successMsg.className = 'success-message';
+                successMsg.innerHTML = `<i class="fas fa-check-circle"></i>Valid`;
+                field.parentNode.appendChild(successMsg);
+            }
+            
+            return isValid;
+        }
+
+        // Add validation to required fields
+        const requiredFields = document.querySelectorAll('[required]');
+        requiredFields.forEach(field => {
+            field.addEventListener('blur', () => {
+                field.classList.add('touched');
+                validateField(field);
+            });
+            
+            field.addEventListener('input', () => {
+                if (field.classList.contains('touched')) {
+                    validateField(field);
+                }
+            });
+        });
+
+        // Form Submission
+        document.getElementById('processForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!validateProcess()) {
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            const processData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                processData[key] = value;
+            }
+            
+            // Collect custom parameters
+            const parameters = [];
+            const parameterItems = document.querySelectorAll('.parameter-item');
+            parameterItems.forEach(item => {
+                const inputs = item.querySelectorAll('.form-input');
+                if (inputs[0] && inputs[0].value && inputs[1] && inputs[1].value) {
+                    parameters.push({
+                        name: inputs[0].value,
+                        value: inputs[1].value,
+                        unit: inputs[2] ? inputs[2].value : ''
+                    });
+                }
+            });
+            processData.customParameters = parameters;
+            
+            console.log('Submitting Process:', processData);
+            
+            // Simulate API call
+            setTimeout(() => {
+                alert('Process created successfully! Redirecting to process list...');
+                // In a real application, redirect to process list
+            }, 1000);
+        });
+
+        // Mobile responsiveness
+        function handleResize() {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Check on initial load
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTempVisual();
+            calculateTotalDuration();
+        });
+    </script>
+</body>
+</html>

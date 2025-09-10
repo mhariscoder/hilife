@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard with Collapsible Sidebar + Accordions</title>
+  <style>
+    @font-face {
+      font-family: 'Poppins-Regular';
+      src: url('assets/fonts/poppins/Poppins-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Poppins-Bold';
+      src: url('assets/fonts/poppins/Poppins-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Poppins-Italic';
+      src: url('assets/fonts/poppins/Poppins-Italic.ttf') format('truetype');
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    @font-face {
+      font-family: 'Poppins-BoldItalic';
+      src: url('assets/fonts/poppins/Poppins-BoldItalic.ttf') format('truetype');
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    @font-face {
+      font-family: 'Poppins-Light';
+      src: url('assets/fonts/poppins/Poppins-Light.ttf') format('truetype');
+      font-weight: 300;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Poppins-LightItalic';
+      src: url('assets/fonts/poppins/Poppins-LightItalic.ttf') format('truetype');
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    @font-face {
+      font-family: 'Poppins-Medium';
+      src: url('assets/fonts/poppins/Poppins-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Poppins-SemiBold';
+      src: url('assets/fonts/poppins/Poppins-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    :root {
+      --primary-color: #9186ff;
+      --secondary-color: #b4c2ff;
+      --tertiary-color: #8e44ad;
+      --success-color: #27ae60;
+      --warning-color: #ff9800;
+      --danger-color: #e74c3c;
+      --info-color: #00cfe8;
+      
+      --bg-primary: #1e2235;
+      --bg-secondary: #14182b;
+      --bg-tertiary: #2a2e4a;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      
+      /* --border-color: #334155;
+      --input-bg: #1e293b;
+      --input-border: #475569;
+      --input-focus: #667eea;
+      
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --border-radius: 12px;
+      --border-radius-lg: 16px; */
+  }
+
+  [data-theme="light"] {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #e2e8f0;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --input-bg: #ffffff;
+      --input-border: #d1d5db;
+  }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins-Regular', sans-serif;
+      background: #1e2235;
+      color: #e5e7ef;
+      display: flex;
+    }
+
+    h1 {
+      font-family: 'Poppins-Bold', sans-serif;
+    }
+
+    em {
+      font-family: 'Poppins-Italic', sans-serif;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      height: 100vh;
+      background: #14182b;
+      transition: width 0.3s;
+      position: fixed;
+      top: 0;
+      left: 0;
+      overflow: auto;
+    }
+
+    .sidebar-inner {
+      padding: 0 15px;
+    }
+
+    .sidebar.collapsed {
+      width: 70px;
+    }
+
+    .sidebar.collapsed .sidebar-text,
+    .sidebar.collapsed .accordion-header .label {
+      display: none;
+    }
+
+    .sidebar.collapsed .accordion-header {
+      display: flex;
+      justify-content: center;
+    }
+
+    .sidebar.collapsed .sidebar-logo .sidebar-logo-title {
+      display: none;
+    }
+
+    .sidebar .sidebar-logo {
+      text-align: center;
+      margin: 0 0 18px;
+      font-size: 18px;
+      padding: 18px 0;
+      color: #fff;
+      transition: opacity 0.3s;
+      border-top: 5px solid #4a40b7;
+      border-bottom: 5px solid #4a40b7;
+      background-color: #2e3248;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .sidebar .sidebar-logo .sidebar-logo-title {
+      margin: 0;
+      font-size: 22px;
+      font-family: 'Poppins-Medium', sans-serif;
+      text-transform: uppercase;
+    }
+
+    .sidebar .sidebar-logo .sidebar-logo-image {
+
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar ul li {
+      padding: 10px;
+      color: #9aa0b6;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 20px;
+      border-radius: 5px;
+    }
+
+    .sidebar ul li:hover,
+    .sidebar ul li.active {
+      background: var(--bg-tertiary);
+      color: #fff;
+      /* border-left: 4px solid #5e81f4; */
+    }
+
+    /* Accordion styles (keep look consistent with the rest of sidebar) */
+    .accordion {
+      border-top: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .accordion-header {
+      padding: 10px;
+      color: var(--primary-color);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.25s, color 0.25s;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 5px;
+    }
+
+    .accordion-header:hover {
+      background: var(--bg-tertiary);
+      color: #fff;
+    }
+
+    .accordion-header.active {
+      background: var(--bg-tertiary);
+      color: #fff;
+      /* border-left: 4px solid #5e81f4; */
+    }
+
+    .accordion-header .label {
+      transition: opacity 0.25s;
+    }
+
+    .accordion-header .arrow {
+      font-size: 12px;
+      transform: rotate(0deg);
+      transition: transform 0.25s;
+      color: inherit;
+    }
+
+    .accordion-header .arrow image {
+      width: 10px;
+      height: 20px;
+      object-fit: contain;
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease;
+      background: transparent;
+    }
+
+    .accordion-content ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .accordion-content li {
+      padding: 10px 40px;
+      font-size: 13px;
+      color: #9aa0b6;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .accordion-content li:hover {
+      background: #2f3349;
+      color: #fff;
+    }
+
+    /* When sidebar collapsed, hide inner items */
+    /* .sidebar.collapsed .accordion-content {
+      display: none;
+    } */
+
+    .sidebar-icon {
+      display: inline-flex;
+    }
+
+    .sidebar-icon img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+
+    /* Main content */
+    .main {
+      margin-left: 250px;
+      padding: 20px;
+      flex: 1;
+      transition: margin-left 0.3s;
+    }
+
+    .main.collapsed {
+      margin-left: 70px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-radius: 10px;
+      background-color: #2f3349;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+      min-height: 65px;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+    }
+
+    .navigation {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .navigation .page-title {
+      font-family: 'Poppins-Medium', sans-serif;
+      font-size: 15px;
+      text-transform: uppercase;
+      margin: 0;
+      padding: 0;
+      letter-spacing: 1px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user .user-title .user-name,
+    .user .user-title .user-designation {
+      font-family: 'Poppins-Medium', sans-serif;
+      font-size: 12px;
+      margin: 0;
+      text-transform: uppercase;
+    }
+
+    .user .user-image {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #5e81f4;
+    }
+
+    
+
+    /* Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: 5px;
+      text-align: center;
+      font-weight: bold;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card.orange { 
+      background-color: #ff9800;
+      background-image: -moz-linear-gradient( -90deg, rgb( 255, 159, 67 ) 0%, rgb( 126, 78, 32 )   100%);
+      background-image: -webkit-linear-gradient( -90deg, rgb( 255, 159, 67 ) 0%, rgb( 126, 78, 32 ) 100%);
+    }
+
+    .card .card-title {
+      font-family: 'Poppins-SemiBold', sans-serif;
+      font-size: 14px;
+    }
+
+    .card .card-image-box {
+      height: 45px;
+      width: 45px;
+      border-radius: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    .card.orange .card-image-box {
+      background-color: #74481e;
+    }
+
+    .card.green  { 
+      background-color: #27ae60;
+      background-image: -moz-linear-gradient( -90deg, rgb( 51, 175, 118 ) 0%, rgb( 25, 91, 57 ) 100%);
+      background-image: -webkit-linear-gradient( -90deg, rgb( 51, 175, 118 ) 0%, rgb( 25, 91, 57 ) 100%); 
+    }
+
+    .card.green .card-image-box {
+      background-color: #013c43;
+    }
+
+    .card.red { 
+      background-color: #e74c3c; 
+      background-image: -moz-linear-gradient( -90deg, rgb( 248, 87, 87 ) 0%, rgb( 95, 31, 31 ) 100%);
+      background-image: -webkit-linear-gradient( -90deg, rgb( 248, 87, 87 ) 0%, rgb( 95, 31, 31 ) 100%);
+    }
+
+    .card.red .card-image-box {
+      background-color: #732727;
+    }
+    
+    .card.purple { 
+      background-color: #8e44ad;
+      background-image: -moz-linear-gradient( -90deg, rgb( 115, 103, 240 ) 0%, rgb( 63, 53, 168 ) 100%);
+      background-image: -webkit-linear-gradient( -90deg, rgb( 115, 103, 240 ) 0%, rgb( 63, 53, 168 ) 100%);
+    }
+
+    .card.purple .card-image-box {
+      background-color: #352f75;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      margin-bottom: 25px;
+    }
+
+    .stat {
+      background-color: rgb( 47, 51, 73 );
+      box-shadow: 0px 0px 8px 0px rgb( 0, 0, 0 );
+      padding: 30px;
+      border-radius: 5px;
+      min-height: 150px;
+    }
+
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .stat-title-small {
+      font-size: 48px !important;
+    }
+
+    .stat-image {
+      height: 50px;
+      width: 50px;
+      object-fit: contain;
+    }
+
+    .stat h2 {
+      margin: 0;
+      font-size: 78px;
+      color: #b4c2ff;
+      line-height: 60px;
+      font-family: 'Poppins-Bold', sans-serif;
+    }
+    .stat p {
+      margin: 15px 0 0;
+      font-size: 14px;
+      font-family: 'Poppins-SemiBold', sans-serif;
+      color: #b4c2ff;
+    }
+    .stat small {
+      display: block;
+      margin-top: 25px;
+      font-size: 12px;
+      font-family: 'Poppins-SemiBold', sans-serif;
+    }
+    .stat .pos { color: #27ae60; }
+    .stat .neg { color: #e74c3c; }
+    .stat .neutral { color: #00cfe8; }
+    .stat .progress-bar { background-color: #404664; width: 100%; height: 10px; margin-top: 15px; border-radius: 10px; overflow: hidden; }
+    .stat .progress-bar .progress { background-color: #00cfe8; height: 100%; border-radius: 10px; }
+
+    /* Sections */
+    .section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .activity,
+    .overview {
+      padding: 20px;
+      border-radius: 5px;
+      background-color: rgb( 47, 51, 73 );
+      box-shadow: 0px 0px 8px 0px rgb( 0, 0, 0 );
+    }
+
+    .activity .first-word,
+    .overview .first-word {
+      margin-bottom: 30px;
+      font-size: 20px;
+      font-family: 'Poppins-Regular', sans-serif;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .activity .second-word,
+    .overview .second-word {
+      margin-bottom: 30px;
+      font-size: 20px;
+      font-family: 'Poppins-Bold', sans-serif;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .activity .activity-title,
+    .overview .overview-title {
+      margin-bottom: 20px;
+    }
+
+    .activity ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .activity ul li {
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .activity .title {
+      margin: 0 0 15px 0;
+      line-height: 12px;
+      font-family: 'Poppins-Medium', sans-serif;
+      font-size: 15px;
+    }
+
+    .activity .sub-title {
+      margin: 0 0 15px 0;
+      line-height: 12px;
+      font-family: 'Poppins-Medium', sans-serif;
+      font-size: 12px;
+    }
+
+    .activity .info {
+      margin: 0 0 15px 0;
+      line-height: 12px;
+      font-family: 'Poppins-Medium', sans-serif;
+      font-size: 14px;
+      color: #7d84ac;
+    }
+
+    .activity-image {
+      width: 25px;
+      height: 25px;
+      object-fit: contain;
+    }
+
+    .overview table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      color: #ddd;
+    }
+
+    .overview table th {
+      background-color: #292d40;
+      font-family: 'Poppins-Semibold', sans-serif;
+      font-size: 15px;
+    }
+
+    .overview table th,
+    .overview table td {
+      text-align: left;
+      padding: 10px 8px;
+    }
+
+    .overview table th {
+      font-weight: bold;
+    }
+
+    .overview table td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      font-family: 'Poppins-Regular', sans-serif;
+      font-size: 14px;
+    }
+
+    .status-green  { color: #27ae60; font-weight: 600; }
+    .status-red    { color: #e74c3c; font-weight: 600; }
+    .status-yellow { color: #f8ac64; font-weight: 600; }
+    .status-blue   { color: #3498db; font-weight: 600; }
+    .status-purple   { color: #7d76e1; font-weight: 600; }
+
+    /* small responsive tweak */
+    @media (max-width: 900px) {
+      .cards, .stats { grid-template-columns: repeat(2, 1fr); }
+      .section { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <img class="sidebar-logo-image" src="./assets/images/logo.png" />
+      <h2 class="sidebar-logo-title">AWESOME APP</h2>
+    </div>
+
+    <div class="sidebar-inner">
+      <!-- Top-level links -->
+      <ul>
+        <li class="active"><i class="sidebar-icon"><img src="./assets/images/icon-1.png" alt=""/></i> <label class="sidebar-text">Dashboard</label></li>
+        <li><i class="sidebar-icon"><img src="./assets/images/icon-2.png" alt=""/></i> <label class="sidebar-text">Notifications<span style="margin-left:auto; opacity:0.6; font-size:12px;">4</span></label></li>
+      </ul>
+
+      <!-- Management Accordion -->
+      <div class="accordion" id="acc-management">
+        <div class="accordion-header" role="button" tabindex="0">
+          <span class="label">Management</span>
+          <span class="arrow">
+            <img src="./assets/images/chevron-down.png" alt="" />
+          </span>
+        </div>
+        <div class="accordion-content">
+          <ul>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-3.png" alt=""/></i> <label class="sidebar-text">Jobs</label></li>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-4.png" alt=""/></i> <label class="sidebar-text">Customers</label></li>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-5.png" alt=""/></i> <label class="sidebar-text">Users</label></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Configuration Accordion -->
+      <div class="accordion" id="acc-configuration">
+        <div class="accordion-header" role="button" tabindex="0">
+          <span class="label">Configuration</span>
+          <span class="arrow">
+            <img src="./assets/images/chevron-down.png" alt="" />
+          </span>
+        </div>
+        <div class="accordion-content">
+          <ul>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-6.png" alt=""/></i> <label class="sidebar-text">Process Templates</label> </li>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-7.png" alt=""/></i> <label class="sidebar-text">Materials</label></li>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-8.png" alt=""/></i> <label class="sidebar-text">Quality Control</label></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Reports Accordion -->
+      <div class="accordion" id="acc-reports">
+        <div class="accordion-header" role="button" tabindex="0">
+          <span class="label">Reports</span>
+          <span class="arrow">
+            <img src="./assets/images/chevron-down.png" alt="" />
+          </span>
+        </div>
+        <div class="accordion-content">
+          <ul>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-9.png" alt=""/></i> <label class="sidebar-text">Analytics</label></li>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-10.png" alt=""/></i> <label class="sidebar-text">Historical Data</label> </li>
+            <li><i class="sidebar-icon"><img src="./assets/images/icon-11.png" alt=""/></i> <label class="sidebar-text">Export Data</label> </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main" id="main">
+    <div class="header">
+      <div class="navigation">
+        <button class="toggle-btn" id="toggle-btn">
+          <img src="./assets/images/toggle.png" alt="" />
+        </button>
+        <h1 class="page-title">Dashboard</h1>
+      </div>
+      <div class="header-bar">
+        <a href="javascript:void(0);" title="">
+          <img src="./assets/images/icon-11.png" alt="" />
+        </a>
+        <a href="javascript:void(0);" title="">
+          <img src="./assets/images/icon-12.png" alt="" />
+        </a>
+        <div class="user">
+          <img class="user-image" src="./assets/images/user.png" alt="User" />
+          <div class="user-title">
+            <p class="user-name">Robert Alex</p>
+            <p class="user-designation">ADMINISTRATOR</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="cards">
+      <div class="card orange">
+        <div class="card-image-box">
+          <img class="card-image" src="./assets/images/icon-13.png" alt="" />
+        </div>
+        <label class="card-title">CREATE NEW JOB</label>
+      </div>
+
+      <div class="card green">
+        <div class="card-image-box">
+          <img class="card-image" src="./assets/images/icon-14.png" alt="" />
+        </div>
+        <label class="card-title">ADD CUSTOMER</label>
+      </div>
+
+      <div class="card red">
+        <div class="card-image-box">
+          <img class="card-image" src="./assets/images/icon-15.png" alt="" />
+        </div>
+        <label class="card-title">QUALITY REVIEW</label>
+      </div>
+
+      <div class="card purple">
+        <div class="card-image-box">
+          <img class="card-image" src="./assets/images/icon-16.png" alt="" />
+        </div>
+        <label class="card-title">CONFIGURE TEMPLATES</label>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-head">
+          <h2 class="stat-title">24</h2>
+          <img class="stat-image" src="./assets/images/icon-17.png" alt="" />
+        </div>
+        <p>Active Jobs</p>
+        <small class="neutral">+12% This Week</small>
+        <div class="progress-bar">
+          <div class="progress" style="width: 66%;"></div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">
+          <h2 class="stat-title">48</h2>
+          <img class="stat-image" src="./assets/images/icon-18.png" alt="" />
+        </div>
+        <p>Total Customers</p>
+        <small class="neutral">+3 New This Month</small>
+        <div class="progress-bar">
+          <div class="progress" style="width: 66%;"></div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">
+          <h2 class="stat-title">10</h2>
+          <img class="stat-image" src="./assets/images/icon-19.png" alt="" />
+        </div>
+        <p>Process Templates</p>
+        <small class="neutral">No Change</small>
+        <div class="progress-bar">
+          <div class="progress" style="width: 66%;"></div>
+        </div>
+      </div>
+      <div class="stat">
+        <h2 class="stat-title-small">€15.2K</h2>
+        <p>Monthly Revenue</p>
+        <small class="neutral">+8% vs Last Month</small>
+        <div class="progress-bar">
+          <div class="progress" style="width: 66%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sections -->
+    <div class="section">
+      <!-- Recent Activity -->
+      <div class="activity">
+        <div class="activity-title">
+          <span class="first-word">Recent </span><span class="second-word">Activity</span>
+        </div>
+        <ul>
+          <li>
+            <img class="activity-image" src="./assets/images/icon-21.png" alt="" />
+            <div>
+              <p class="title status-yellow">New Job Created</p> 
+              <p class="sub-title">Job #JB-2024-158 created for ACME Corp</p> 
+              <p class="info">10 min ago</p>
+            </div>
+          </li>
+          <li>
+            <img class="activity-image" src="./assets/images/icon-22.png" alt="" />
+            <div>
+              <p class="title status-green">Quality Check Passed</p> 
+              <p class="sub-title">Job #JB-2024-154 hardness test: 21 MPA</p> 
+              <p class="info">18 min ago</p>
+            </div>
+          </li>
+          <li>
+            <img class="activity-image" src="./assets/images/icon-23.png" alt="" />
+            <div>
+              <p class="title status-red">Exception Alert</p> 
+              <p class="sub-title">Job #JB-2024-153 requires review</p> 
+              <p class="info">1 hour ago</p>
+            </div>
+          </li>
+          <li>
+            <img class="activity-image" src="./assets/images/icon-24.png" alt="" />
+            <div>
+              <p class="title status-purple">Template Updated</p> 
+              <p class="sub-title">Job process template modified</p> 
+              <p class="info">3.5 hours ago</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Job Processing Overview -->
+      <div class="overview">
+        <div class="overview-title">
+          <span class="first-word">Job Processing </span><span class="second-word">Overview</span>
+        </div>
+        <table>
+          <tr>
+            <th class="status-yellow">Status</th>
+            <th class="status-green">Count</th>
+            <th class="status-red">Description</th>
+          </tr>
+          <tr>
+            <td>Completed</td>
+            <td>18</td>
+            <td>Jobs finished and meet quality standards</td>
+          </tr>
+          <tr>
+            <td>Requires Review</td>
+            <td>2</td>
+            <td>Jobs flagged due to quality deviation</td>
+          </tr>
+          <tr>
+            <td>In Progress</td>
+            <td>4</td>
+            <td>Jobs currently under processing</td>
+          </tr>
+          <tr>
+            <td>Template Update</td>
+            <td>1</td>
+            <td>Modification in standard processing steps</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById('toggle-btn');
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('main');
+
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      main.classList.toggle('collapsed');
+
+      // when collapsing the sidebar, close all accordion panels
+      /*
+      if (sidebar.classList.contains('collapsed')) {
+        document.querySelectorAll('.accordion-header').forEach(h => h.classList.remove('active'));
+        document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+        document.querySelectorAll('.accordion-header .arrow').forEach(a => a.style.transform = 'rotate(0deg)');
+      }
+      */
+    });
+
+    // Accordion behavior: open one at a time
+    document.querySelectorAll('.accordion').forEach(acc => {
+      const header = acc.querySelector('.accordion-header');
+      const content = acc.querySelector('.accordion-content');
+      const arrow = header.querySelector('.arrow');
+
+      header.addEventListener('click', () => {
+        const isActive = header.classList.contains('active');
+
+        // close all
+        document.querySelectorAll('.accordion-header').forEach(h => h.classList.remove('active'));
+        document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+        document.querySelectorAll('.accordion-header .arrow').forEach(a => a.style.transform = 'rotate(0deg)');
+
+        // open clicked if it wasn't active
+        if (!isActive) {
+          header.classList.add('active');
+          content.style.maxHeight = content.scrollHeight + "px";
+          arrow.style.transform = 'rotate(90deg)';
+        }
+      });
+
+      // keyboard accessibility: Enter/Space toggles
+      header.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          header.click();
+        }
+      });
+    });
+
+    // optional: close accordions when clicking outside sidebar (not required, but helpful)
+    // document.addEventListener('click', (e) => {
+    //   if (!sidebar.contains(e.target)) {
+    //     document.querySelectorAll('.accordion-header').forEach(h => h.classList.remove('active'));
+    //     document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+    //     document.querySelectorAll('.accordion-header .arrow').forEach(a => a.style.transform = 'rotate(0deg)');
+    //   }
+    // });
+  </script>
+</body>
+</html>

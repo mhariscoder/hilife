@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Process Template - HiLife Tools Lab Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            
+            --border-color: #334155;
+            --input-bg: #1e293b;
+            --input-border: #475569;
+            --input-focus: #667eea;
+            
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Same as previous pages */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            padding: 2rem 0;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            padding: 0 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .nav-item {
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            transition: var(--transition);
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-dark);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Form Container */
+        .form-container {
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .form-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        /* Steps Navigation */
+        .steps-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius-lg);
+            padding: 1rem;
+        }
+
+        .step {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: var(--border-radius);
+            position: relative;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .step:not(.active):not(.completed):hover {
+            background: var(--bg-secondary);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .step.active .step-number,
+        .step.completed .step-number {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .step-title {
+            font-weight: 500;
+        }
+
+        /* Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-section {
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Job Type Selection */
+        .job-types {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .job-type {
+            background: var(--bg-secondary);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .job-type:hover {
+            border-color: var(--primary-color);
+        }
+
+        .job-type.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .job-type input {
+            display: none;
+        }
+
+        .job-type-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .job-type-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .job-type-description {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        /* Process Workflow Builder */
+        .workflow-builder {
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .workflow-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 2rem;
+        }
+
+        .workflow-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .available-processes {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .processes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .process-card {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            cursor: grab;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .process-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .process-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        .process-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 0.5rem;
+        }
+
+        .process-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .process-icon.hardening { background: var(--danger-color); }
+        .process-icon.tempering { background: var(--warning-color); }
+        .process-icon.quenching { background: var(--info-color); }
+        .process-icon.annealing { background: var(--success-color); }
+        .process-icon.normalizing { background: var(--secondary-color); }
+        .process-icon.stress-relief { background: var(--accent-color); }
+
+        .process-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .process-code {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Workflow Canvas */
+        .workflow-canvas {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            min-height: 200px;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .workflow-canvas.drag-over {
+            border-color: var(--primary-color);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .workflow-canvas.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .workflow-steps {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .workflow-step {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--success-color);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            position: relative;
+            min-width: 180px;
+        }
+
+        .workflow-step::after {
+            content: '';
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid var(--primary-color);
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .workflow-step:last-child::after {
+            display: none;
+        }
+
+        .workflow-step-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 0.75rem;
+        }
+
+        .step-order {
+            background: var(--primary-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .remove-step {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .remove-step:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .workflow-step-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .workflow-step-code {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Quality Parameters */
+        .quality-params {
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .quality-step {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .quality-step-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .quality-step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .quality-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        .input-group .form-input {
+            padding-right: 3rem;
+        }
+
+        /* Exception Rules */
+        .exception-rules {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .rule-option {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .rule-option:hover {
+            border-color: var(--primary-color);
+        }
+
+        .rule-option.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .rule-option input {
+            display: none;
+        }
+
+        .rule-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .rule-description {
+            font-size: 0.875rem;
+            opacity: 0.8;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--input-border);
+            transition: var(--transition);
+            border-radius: 32px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(28px);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--info-color), #60a5fa);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .job-types {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .form-container {
+                padding: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .steps-nav {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .workflow-steps {
+                flex-direction: column;
+            }
+
+            .workflow-step::after {
+                display: none;
+            }
+
+            .quality-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .processes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .form-card {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .workflow-step {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .process-card:hover {
+            animation: pulse 0.6s ease-in-out;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-flask"></i>
+                    <span>HiLife Tools</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-briefcase"></i>
+                            <span>Jobs</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Customers</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-user-cog"></i>
+                            <span>Users</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Configuration</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <i class="fas fa-cogs"></i>
+                            <span>Process Templates</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cubes"></i>
+                            <span>Materials</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Quality Control</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Reports</div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-history"></i>
+                            <span>Historical Data</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <div class="breadcrumb">
+                            <a href="#">Dashboard</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Configuration</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Process Templates</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Create Template</span>
+                        </div>
+                        <h1 class="page-title">Create Process Template</h1>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-avatar">AD</div>
+                        <div>
+                            <div style="font-weight: 500; color: var(--text-primary);">Admin User</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <div class="form-card">
+                    <div class="form-header">
+                        <div class="form-title">
+                            <div class="form-icon">
+                                <i class="fas fa-project-diagram"></i>
+                            </div>
+                            <div>
+                                <div>Create Process Template</div>
+                                <div style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted); margin-top: 0.25rem;">
+                                    Define a complete workflow by associating processes with materials
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Steps Navigation -->
+                    <div class="steps-nav">
+                        <div class="step active" data-step="1">
+                            <div class="step-number">1</div>
+                            <div class="step-title">Basic Information</div>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-number">2</div>
+                            <div class="step-title">Workflow Design</div>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-number">3</div>
+                            <div class="step-title">Quality Parameters</div>
+                        </div>
+                        <div class="step" data-step="4">
+                            <div class="step-number">4</div>
+                            <div class="step-title">Exception Rules</div>
+                        </div>
+                    </div>
+
+                    <form id="templateForm">
+                        <!-- Step 1: Basic Information -->
+                        <div id="step1" class="step-content">
+                            <div class="form-grid">
+                                <!-- Template Information -->
+                                <div class="form-section">
+                                    <div class="section-title">
+                                        <i class="fas fa-info-circle"></i>
+                                        Template Information
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="templateName" class="form-label required">Template Name</label>
+                                        <input type="text" id="templateName" name="templateName" class="form-input" 
+                                               placeholder="e.g., M1 Steel Complete Treatment" required>
+                                        <div class="form-help">Descriptive name for this process template</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="materialSelect" class="form-label required">Target Material</label>
+                                        <select id="materialSelect" name="materialSelect" class="form-select" required>
+                                            <option value="">Select material</option>
+                                            <option value="M1-STEEL">M1-STEEL - High Carbon Steel</option>
+                                            <option value="M2-ALLOY">M2-ALLOY - Tool Steel Alloy</option>
+                                            <option value="M3-STAINLESS">M3-STAINLESS - Stainless Steel 316</option>
+                                            <option value="M4-ALUMINUM">M4-ALUMINUM - Aluminum Alloy 6061</option>
+                                            <option value="M5-TITANIUM">M5-TITANIUM - Titanium Grade 2</option>
+                                        </select>
+                                        <div class="form-help">Material this template will be applied to</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="templateDescription" class="form-label">Description</label>
+                                        <textarea id="templateDescription" name="templateDescription" class="form-textarea" 
+                                                  placeholder="Enter detailed description of this process template..."></textarea>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Template Status</label>
+                                        <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem;">
+                                            <label class="toggle-switch">
+                                                <input type="checkbox" id="templateActive" name="templateActive" checked>
+                                                <span class="slider"></span>
+                                            </label>
+                                            <span class="form-help">Template is active and available for use</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Job Type & Customer -->
+                                <div class="form-section">
+                                    <div class="section-title">
+                                        <i class="fas fa-briefcase"></i>
+                                        Job Configuration
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label required">Job Type</label>
+                                        <div class="job-types">
+                                            <label class="job-type selected">
+                                                <input type="radio" name="jobType" value="internal" checked>
+                                                <i class="fas fa-industry job-type-icon"></i>
+                                                <div class="job-type-title">Internal</div>
+                                                <div class="job-type-description">HiLife Tools internal production jobs</div>
+                                            </label>
+                                            <label class="job-type">
+                                                <input type="radio" name="jobType" value="external">
+                                                <i class="fas fa-building job-type-icon"></i>
+                                                <div class="job-type-title">External</div>
+                                                <div class="job-type-description">Customer-specific jobs</div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group" id="customerGroup" style="display: none;">
+                                        <label for="customerSelect" class="form-label">Specific Customer</label>
+                                        <select id="customerSelect" name="customerSelect" class="form-select">
+                                            <option value="">Select customer (optional)</option>
+                                            <option value="ACME-CORP">ACME Corporation</option>
+                                            <option value="TECH-SOLUTIONS">Tech Solutions Ltd</option>
+                                            <option value="MFG-PARTNERS">Manufacturing Partners Inc</option>
+                                            <option value="PRECISION-TOOLS">Precision Tools Co</option>
+                                        </select>
+                                        <div class="form-help">Leave blank for general external customer template</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="estimatedValue" class="form-label">Estimated Job Value (€)</label>
+                                        <input type="number" id="estimatedValue" name="estimatedValue" class="form-input" 
+                                               placeholder="e.g., 1500" min="0" step="0.01">
+                                        <div class="form-help">Typical value for jobs using this template</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="estimatedDuration" class="form-label">Estimated Duration (hours)</label>
+                                        <input type="number" id="estimatedDuration" name="estimatedDuration" class="form-input" 
+                                               placeholder="e.g., 8" min="0" step="0.5" readonly>
+                                        <div class="form-help">Automatically calculated from process steps</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Workflow Design -->
+                        <div id="step2" class="step-content" style="display: none;">
+                            <div class="workflow-builder">
+                                <div class="workflow-header">
+                                    <div class="workflow-title">
+                                        <i class="fas fa-sitemap"></i>
+                                        Process Workflow Builder
+                                    </div>
+                                </div>
+
+                                <!-- Available Processes -->
+                                <div class="available-processes">
+                                    <h4 style="margin-bottom: 1rem; color: var(--text-primary);">Available Processes</h4>
+                                    <div class="processes-grid">
+                                        <div class="process-card" draggable="true" data-process="HDN-001" data-type="hardening">
+                                            <div class="process-card-header">
+                                                <div class="process-icon hardening">
+                                                    <i class="fas fa-hammer"></i>
+                                                </div>
+                                                <div class="process-code">HDN-001</div>
+                                            </div>
+                                            <div class="process-name">Primary Hardening</div>
+                                        </div>
+
+                                        <div class="process-card" draggable="true" data-process="QNC-001" data-type="quenching">
+                                            <div class="process-card-header">
+                                                <div class="process-icon quenching">
+                                                    <i class="fas fa-tint"></i>
+                                                </div>
+                                                <div class="process-code">QNC-001</div>
+                                            </div>
+                                            <div class="process-name">Water Quench</div>
+                                        </div>
+
+                                        <div class="process-card" draggable="true" data-process="TMP-001" data-type="tempering">
+                                            <div class="process-card-header">
+                                                <div class="process-icon tempering">
+                                                    <i class="fas fa-thermometer-half"></i>
+                                                </div>
+                                                <div class="process-code">TMP-001</div>
+                                            </div>
+                                            <div class="process-name">Tempering 1</div>
+                                        </div>
+
+                                        <div class="process-card" draggable="true" data-process="TMP-002" data-type="tempering">
+                                            <div class="process-card-header">
+                                                <div class="process-icon tempering">
+                                                    <i class="fas fa-thermometer-half"></i>
+                                                </div>
+                                                <div class="process-code">TMP-002</div>
+                                            </div>
+                                            <div class="process-name">Tempering 2</div>
+                                        </div>
+
+                                        <div class="process-card" draggable="true" data-process="TMP-003" data-type="tempering">
+                                            <div class="process-card-header">
+                                                <div class="process-icon tempering">
+                                                    <i class="fas fa-thermometer-half"></i>
+                                                </div>
+                                                <div class="process-code">TMP-003</div>
+                                            </div>
+                                            <div class="process-name">Tempering 3</div>
+                                        </div>
+
+                                        <div class="process-card" draggable="true" data-process="ANL-001" data-type="annealing">
+                                            <div class="process-card-header">
+                                                <div class="process-icon annealing">
+                                                    <i class="fas fa-snowflake"></i>
+                                                </div>
+                                                <div class="process-code">ANL-001</div>
+                                            </div>
+                                            <div class="process-name">Full Annealing</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Workflow Canvas -->
+                                <div class="workflow-canvas empty" id="workflowCanvas">
+                                    <div>
+                                        <i class="fas fa-plus-circle" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                                        <div style="font-size: 1.125rem; margin-bottom: 0.5rem;">Drag processes here to build your workflow</div>
+                                        <div style="font-size: 0.875rem;">Example: Hardening → Quenching → Tempering 1 → Tempering 2 → Tempering 3</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Quality Parameters -->
+                        <div id="step3" class="step-content" style="display: none;">
+                            <div class="quality-params">
+                                <h3 style="margin-bottom: 1.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem;">
+                                    <i class="fas fa-shield-alt" style="color: var(--primary-color);"></i>
+                                    Quality Control Parameters
+                                </h3>
+                                <div id="qualitySteps">
+                                    <!-- Quality steps will be dynamically generated based on workflow -->
+                                    <div style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                        <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                                        <div>Complete the workflow design first to configure quality parameters</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Exception Rules -->
+                        <div id="step4" class="step-content" style="display: none;">
+                            <div class="exception-rules">
+                                <h3 style="margin-bottom: 1.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem;">
+                                    <i class="fas fa-exclamation-triangle" style="color: var(--warning-color);"></i>
+                                    Exception Handling Rules
+                                </h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label required">When hardness targets are not met:</label>
+                                    <div style="margin-top: 1rem;">
+                                        <label class="rule-option selected">
+                                            <input type="radio" name="exceptionRule" value="continue" checked>
+                                            <div class="rule-title">Continue to Next Step</div>
+                                            <div class="rule-description">Automatically proceed with workflow, log deviation</div>
+                                        </label>
+                                        <label class="rule-option">
+                                            <input type="radio" name="exceptionRule" value="repeat">
+                                            <div class="rule-title">Repeat Current Step</div>
+                                            <div class="rule-description">Automatically retry the current process step</div>
+                                        </label>
+                                        <label class="rule-option">
+                                            <input type="radio" name="exceptionRule" value="manual">
+                                            <div class="rule-title">Require Manual Review</div>
+                                            <div class="rule-description">Stop workflow and notify admin for manual intervention</div>
+                                        </label>
+                                        <label class="rule-option">
+                                            <input type="radio" name="exceptionRule" value="conditional">
+                                            <div class="rule-title">Conditional Action</div>
+                                            <div class="rule-description">Different actions based on deviation severity</div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="toleranceThreshold" class="form-label">Tolerance Threshold (%)</label>
+                                    <input type="number" id="toleranceThreshold" name="toleranceThreshold" class="form-input" 
+                                           placeholder="e.g., 10" min="0" max="100" value="10">
+                                    <div class="form-help">Percentage deviation from target that triggers exception handling</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="maxRetries" class="form-label">Maximum Retries</label>
+                                    <input type="number" id="maxRetries" name="maxRetries" class="form-input" 
+                                           placeholder="e.g., 3" min="0" max="10" value="3">
+                                    <div class="form-help">Maximum number of automatic retries before requiring manual review</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="escalationNotes" class="form-label">Escalation Instructions</label>
+                                    <textarea id="escalationNotes" name="escalationNotes" class="form-textarea" 
+                                              placeholder="Enter instructions for operators when exceptions occur..."></textarea>
+                                    <div class="form-help">Guidance for operators when manual intervention is required</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <div>
+                                <button type="button" class="btn btn-secondary" id="prevStep" style="display: none;">
+                                    <i class="fas fa-chevron-left"></i>
+                                    Previous
+                                </button>
+                            </div>
+                            
+                            <div style="display: flex; gap: 1rem;">
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i>
+                                    Cancel
+                                </button>
+                                <button type="button" class="btn btn-info" onclick="previewTemplate()">
+                                    <i class="fas fa-eye"></i>
+                                    Preview
+                                </button>
+                                <button type="button" class="btn btn-primary" id="nextStep">
+                                    Next
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                                <button type="submit" class="btn btn-success" id="submitTemplate" style="display: none;">
+                                    <i class="fas fa-save"></i>
+                                    Save Template
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Global variables
+        let currentStep = 1;
+        let workflowSteps = [];
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        // Sidebar Toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        });
+
+        // Job Type Selection
+        const jobTypes = document.querySelectorAll('.job-type');
+        const customerGroup = document.getElementById('customerGroup');
+
+        jobTypes.forEach(type => {
+            type.addEventListener('click', () => {
+                jobTypes.forEach(t => t.classList.remove('selected'));
+                type.classList.add('selected');
+                
+                const jobType = type.querySelector('input').value;
+                if (jobType === 'external') {
+                    customerGroup.style.display = 'block';
+                } else {
+                    customerGroup.style.display = 'none';
+                }
+            });
+        });
+
+        // Exception Rule Selection
+        const ruleOptions = document.querySelectorAll('.rule-option');
+        ruleOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                ruleOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+
+        // Step Navigation
+        const steps = document.querySelectorAll('.step');
+        const stepContents = document.querySelectorAll('.step-content');
+        const nextStepBtn = document.getElementById('nextStep');
+        const prevStepBtn = document.getElementById('prevStep');
+        const submitBtn = document.getElementById('submitTemplate');
+
+        function showStep(stepNumber) {
+            // Update step navigation
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 === stepNumber) {
+                    step.classList.add('active');
+                } else if (index + 1 < stepNumber) {
+                    step.classList.add('completed');
+                }
+            });
+
+            // Update step content
+            stepContents.forEach((content, index) => {
+                content.style.display = index + 1 === stepNumber ? 'block' : 'none';
+            });
+
+            // Update buttons
+            prevStepBtn.style.display = stepNumber > 1 ? 'block' : 'none';
+            
+            if (stepNumber === 4) {
+                nextStepBtn.style.display = 'none';
+                submitBtn.style.display = 'flex';
+            } else {
+                nextStepBtn.style.display = 'flex';
+                submitBtn.style.display = 'none';
+            }
+
+            currentStep = stepNumber;
+        }
+
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < 4) {
+                if (validateCurrentStep()) {
+                    if (currentStep === 2) {
+                        generateQualitySteps();
+                    }
+                    showStep(currentStep + 1);
+                }
+            }
+        });
+
+        prevStepBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        });
+
+        steps.forEach((step, index) => {
+            step.addEventListener('click', () => {
+                if (index + 1 <= currentStep || step.classList.contains('completed')) {
+                    showStep(index + 1);
+                }
+            });
+        });
+
+        // Drag and Drop for Workflow Builder
+        const processCards = document.querySelectorAll('.process-card');
+        const workflowCanvas = document.getElementById('workflowCanvas');
+
+        processCards.forEach(card => {
+            card.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', JSON.stringify({
+                    code: card.dataset.process,
+                    type: card.dataset.type,
+                    name: card.querySelector('.process-name').textContent
+                }));
+                card.classList.add('dragging');
+            });
+
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+            });
+        });
+
+        workflowCanvas.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            workflowCanvas.classList.add('drag-over');
+        });
+
+        workflowCanvas.addEventListener('dragleave', () => {
+            workflowCanvas.classList.remove('drag-over');
+        });
+
+        workflowCanvas.addEventListener('drop', (e) => {
+            e.preventDefault();
+            workflowCanvas.classList.remove('drag-over');
+            
+            const processData = JSON.parse(e.dataTransfer.getData('text/plain'));
+            addProcessToWorkflow(processData);
+        });
+
+        function addProcessToWorkflow(processData) {
+            workflowSteps.push(processData);
+            renderWorkflow();
+            updateEstimatedDuration();
+        }
+
+        function removeProcessFromWorkflow(index) {
+            workflowSteps.splice(index, 1);
+            renderWorkflow();
+            updateEstimatedDuration();
+        }
+
+        function renderWorkflow() {
+            if (workflowSteps.length === 0) {
+                workflowCanvas.innerHTML = `
+                    <div>
+                        <i class="fas fa-plus-circle" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                        <div style="font-size: 1.125rem; margin-bottom: 0.5rem;">Drag processes here to build your workflow</div>
+                        <div style="font-size: 0.875rem;">Example: Hardening → Quenching → Tempering 1 → Tempering 2 → Tempering 3</div>
+                    </div>
+                `;
+                workflowCanvas.classList.add('empty');
+                return;
+            }
+
+            workflowCanvas.classList.remove('empty');
+            workflowCanvas.innerHTML = `
+                <div class="workflow-steps">
+                    ${workflowSteps.map((step, index) => `
+                        <div class="workflow-step">
+                            <div class="workflow-step-header">
+                                <div class="step-order">${index + 1}</div>
+                                <button type="button" class="remove-step" onclick="removeProcessFromWorkflow(${index})">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="workflow-step-name">${step.name}</div>
+                            <div class="workflow-step-code">${step.code}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function generateQualitySteps() {
+            const qualitySteps = document.getElementById('qualitySteps');
+            
+            if (workflowSteps.length === 0) {
+                qualitySteps.innerHTML = `
+                    <div style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                        <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <div>Complete the workflow design first to configure quality parameters</div>
+                    </div>
+                `;
+                return;
+            }
+
+            qualitySteps.innerHTML = workflowSteps.map((step, index) => `
+                <div class="quality-step">
+                    <div class="quality-step-header">
+                        <div class="quality-step-icon">${index + 1}</div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">${step.name}</div>
+                            <div style="font-size: 0.875rem; color: var(--text-muted);">${step.code}</div>
+                        </div>
+                    </div>
+                    <div class="quality-inputs">
+                        <div class="form-group">
+                            <label class="form-label">Target Hardness (MPA)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" placeholder="e.g., ${getDefaultHardness(step.type, index)}" step="0.1">
+                                <span class="input-unit">MPA</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tolerance (±MPA)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" placeholder="0.2" step="0.1" value="0.2">
+                                <span class="input-unit">±MPA</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quality Check</label>
+                            <select class="form-select">
+                                <option value="post-process" selected>Post-Process Check</option>
+                                <option value="mid-process">Mid-Process Check</option>
+                                <option value="final-only">Final Inspection Only</option>
+                                <option value="skip">Skip Check</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getDefaultHardness(type, stepIndex) {
+            const defaults = {
+                'hardening': 1.0 + (stepIndex * 0.3),
+                'tempering': 2.0 + (stepIndex * 0.5),
+                'quenching': 1.5,
+                'annealing': 0.8,
+                'normalizing': 1.2,
+                'stress-relief': 1.0
+            };
+            return defaults[type] || 1.0;
+        }
+
+        function updateEstimatedDuration() {
+            const durations = {
+                'hardening': 4,
+                'tempering': 3,
+                'quenching': 1,
+                'annealing': 6,
+                'normalizing': 4,
+                'stress-relief': 2
+            };
+            
+            const total = workflowSteps.reduce((sum, step) => {
+                return sum + (durations[step.type] || 2);
+            }, 0);
+            
+            document.getElementById('estimatedDuration').value = total;
+        }
+
+        function validateCurrentStep() {
+            switch (currentStep) {
+                case 1:
+                    const templateName = document.getElementById('templateName').value;
+                    const materialSelect = document.getElementById('materialSelect').value;
+                    
+                    if (!templateName || !materialSelect) {
+                        alert('Please fill in all required fields');
+                        return false;
+                    }
+                    return true;
+                    
+                case 2:
+                    if (workflowSteps.length === 0) {
+                        alert('Please add at least one process to the workflow');
+                        return false;
+                    }
+                    return true;
+                    
+                case 3:
+                case 4:
+                    return true;
+                    
+                default:
+                    return true;
+            }
+        }
+
+        // Preview Template
+        function previewTemplate() {
+            const formData = new FormData(document.getElementById('templateForm'));
+            const templateData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                templateData[key] = value;
+            }
+            
+            templateData.workflow = workflowSteps;
+            templateData.qualityParameters = collectQualityParameters();
+            
+            console.log('Template Preview:', templateData);
+            alert('Template preview logged to console. In a real application, this would open a detailed preview modal.');
+        }
+
+        function collectQualityParameters() {
+            const qualityInputs = document.querySelectorAll('.quality-step');
+            const parameters = [];
+            
+            qualityInputs.forEach((step, index) => {
+                const inputs = step.querySelectorAll('.form-input, .form-select');
+                if (inputs.length >= 3) {
+                    parameters.push({
+                        processCode: workflowSteps[index].code,
+                        targetHardness: inputs[0].value || null,
+                        tolerance: inputs[1].value || 0.2,
+                        qualityCheck: inputs[2].value || 'post-process'
+                    });
+                }
+            });
+            
+            return parameters;
+        }
+
+        // Form Submission
+        document.getElementById('templateForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!validateCurrentStep()) {
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            const templateData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                templateData[key] = value;
+            }
+            
+            templateData.workflow = workflowSteps;
+            templateData.qualityParameters = collectQualityParameters();
+            
+            console.log('Submitting Template:', templateData);
+            
+            // Simulate API call
+            setTimeout(() => {
+                alert('Process template created successfully! Redirecting to templates list...');
+                // In a real application, redirect to templates list
+            }, 1000);
+        });
+
+        // Mobile responsiveness
+        function handleResize() {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Check on initial load
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            showStep(1);
+        });
+    </script>
+</body>
+</html>
