@@ -24,13 +24,14 @@ const Login = (props) => {
 
     return (
         <div className='App bodyLogin'>
+            <div className='bodyLoginCuts'></div>
             <div className="container">
                 <div className='landingWrapper'>
 
                     <div className='landingRow'>
                         <div className='landingCol'>
                             <img className='logo' src={Logo} alt="" />
-                            <h1>Dashboard Login</h1>
+                            <h1>My Custom App</h1>
                             <p className='d-none'>{props.user ? 'logged In' : 'logged out'}</p>
                             <Formik
                                 initialValues={initialValues}
@@ -58,9 +59,9 @@ const Login = (props) => {
                                                 <label className="form-check-label" htmlFor="flexCheckDefault">Remember Me</label>
                                             </div>
                                         </div>
-                                        <div className='fWright'>
+                                        {/* <div className='fWright'>
                                             <Link to={'/forgot-password'} className='login-page-link'>Forgot Password?</Link>
-                                        </div>
+                                        </div> */}
                                     </div>
                                     <div className='fieldWrap fieldOnFooter'>
                                         <button className='submitButton' type="submit">Login</button>

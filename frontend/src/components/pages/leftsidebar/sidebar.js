@@ -1,62 +1,202 @@
-import React from "react";
-import Logo from '../../../assets/media/logo.svg';
-import "./sidebar.css";
-import { LinkContainer } from "react-router-bootstrap";
-import Nav from "react-bootstrap/Nav";
-import { Link, useNavigate } from "react-router-dom";
-import Dashboard from "./images/chair.png";
-import Chair from "./images/chair.png";
-import Event from "./images/event.png";
-import Tickets from "./images/ticket.png";
-import Order from "./images/order.png";
-import Member from "./images/member.png";
-import Users from "./images/users.png";
-import Speakers from "./images/mic.png";
-import Reports from "./images/report.png";
-import NewsUpdates from "./images/feedback.png";
-import Discount from "./images/discount.png";
-import Feedbacks from "./images/feedback.png";
-import FAQs from "./images/faqs.png";
-import Terms from "./images/terms.png";
-import Privacy from "./images/privacy.png";
-import Logout from "./images/privacy.png";
+import React, { useState } from "react";
 import { logout } from "../../../store/slices/user";
 import { useDispatch } from "react-redux";
-import { Button } from "react-bootstrap";
+
+// Import images
+import Logo from "./../../../assets/media/logo.png";
+import Icon1 from "./../../../assets/media/icon-1.png";
+import Icon2 from "./../../../assets/media/icon-2.png";
+import Icon3 from "./../../../assets/media/icon-3.png";
+import Icon4 from "./../../../assets/media/icon-4.png";
+import Icon5 from "./../../../assets/media/icon-5.png";
+import Icon6 from "./../../../assets/media/icon-6.png";
+import Icon7 from "./../../../assets/media/icon-7.png";
+import Icon8 from "./../../../assets/media/icon-8.png";
+import Icon9 from "./../../../assets/media/icon-9.png";
+import Icon10 from "./../../../assets/media/icon-10.png";
+import Icon11 from "./../../../assets/media/icon-11.png";
+import ChevronDown from "./../../../assets/media/chevron-down.png";
+import Logout from "./../../../assets/media/logout.png";
+
+const Accordion = ({ id, label, children, isOpen, onToggle }) => {
+  return (
+    <div className="accordion" id={id}>
+      <div
+        className={`accordion-header ${isOpen ? "active" : ""}`}
+        role="button"
+        tabIndex={0}
+        onClick={onToggle}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onToggle();
+          }
+        }}
+      >
+        <span className="label">{label}</span>
+        <span
+          className="arrow"
+          style={{
+            display: "inline-block",
+            transition: "transform 0.3s",
+            transform: isOpen ? "rotate(90deg)" : "rotate(0deg)",
+          }}
+        >
+          <img src={ChevronDown} alt="Expand" />
+        </span>
+      </div>
+      <div
+        className="accordion-content"
+        style={{
+          maxHeight: isOpen ? "500px" : "0px",
+          overflow: "hidden",
+          transition: "max-height 0.3s ease",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
 
 const Sidebar = () => {
-  const dispatch = useDispatch();
-  return (
-    <header className="leftSidebar__logo_navigation">
-      <div className="header__logo_main">
-        <LinkContainer to="/home"><Nav.Link ><img className='logo' src={Logo} alt="" /></Nav.Link></LinkContainer>
-      </div>
-      <nav className="leftSidebarMenu__main_wrap" >
+  const [openAccordion, setOpenAccordion] = useState(null);
 
-        <div className="leftMenu__main_wrap">
-          <LinkContainer to="/home"><Nav.Link ><img src={Dashboard} alt="" /><span>Dashboard</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/eventcreation"><Nav.Link ><img src={Event} alt="" /><span>Events</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/ticket"><Nav.Link ><img src={Tickets} alt="" /><span>Tickets</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/order"><Nav.Link ><img src={Order} alt="" /><span>Orders</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/seating-template"><Nav.Link ><img src={Chair} alt="" /><span>Seating templates</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/members"><Nav.Link ><img src={Member} alt="" /><span>Members</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/userinfo"><Nav.Link ><img src={Users} alt="" /><span>Users</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/speakers"><Nav.Link ><img src={Speakers} alt="" /><span>Speakers</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/cash"><Nav.Link ><img src={Chair} alt="" /><span>Cash vendor</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/reserved"><Nav.Link ><img src={Discount} alt="" /><span>Reserved</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/report"><Nav.Link ><img src={Reports} alt="" /><span>Reports</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/newsupdate"><Nav.Link ><img src={NewsUpdates} alt="" /><span>News Updates</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/discountcode"><Nav.Link ><img src={Discount} alt="" /><span>Discount Codes</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/feedback"><Nav.Link ><img src={Feedbacks} alt="" /><span>Feedbacks</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/finance-track"><Nav.Link ><img src={Feedbacks} alt="" /><span>Finance Track</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/adjustment"><Nav.Link ><img src={Feedbacks} alt="" /><span>Adjustment</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/faq"><Nav.Link ><img src={FAQs} alt="" /><span>FAQs</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/termscondition"><Nav.Link ><img src={Terms} alt="" /><span>Terms & Condition</span></Nav.Link></LinkContainer>
-          <LinkContainer to="/policyeditor"><Nav.Link ><img src={Privacy} alt="" /><span>Privacy Policy</span></Nav.Link></LinkContainer>
-          <div onClick={() => dispatch(logout())}><Nav.Link ><img src={Logout} alt="" /><span>Logout</span></Nav.Link></div>
-        </div>
-      </nav>
-    </header>
+  const toggleAccordion = (id) => {
+    setOpenAccordion(openAccordion === id ? null : id);
+  };
+
+  const dispatch = useDispatch();
+
+  return (
+    <div className="sidebar" id="sidebar">
+      <div className="sidebar-logo">
+        <img className="sidebar-logo-image" src={Logo} alt="App Logo" />
+        <h2 className="sidebar-logo-title">AWESOME APP</h2>
+      </div>
+
+      <div className="sidebar-inner">
+        <ul>
+          <li className="active">
+            <i className="sidebar-icon">
+              <img src={Icon1} alt="Dashboard" />
+            </i>
+            <label className="sidebar-text">Dashboard</label>
+          </li>
+          <li>
+            <i className="sidebar-icon">
+              <img src={Icon2} alt="Menu 2" />
+            </i>
+            <label className="sidebar-text">
+              Notifications
+              <span
+                style={{
+                  marginLeft: "auto",
+                  opacity: 0.6,
+                  fontSize: "12px",
+                }}
+              >
+                4
+              </span>
+            </label>
+          </li>
+        </ul>
+
+        {/* Accordions */}
+        <Accordion
+          id="acc-management"
+          label="Management"
+          isOpen={openAccordion === "management"}
+          onToggle={() => toggleAccordion("management")}
+        >
+          <ul>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon3} alt="Jobs" />
+              </i>
+              <label className="sidebar-text">Jobs</label>
+            </li>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon4} alt="Customers" />
+              </i>
+              <label className="sidebar-text">Customers</label>
+            </li>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon5} alt="Users" />
+              </i>
+              <label className="sidebar-text">Users</label>
+            </li>
+          </ul>
+        </Accordion>
+
+        <Accordion
+          id="acc-configuration"
+          label="Configuration"
+          isOpen={openAccordion === "configuration"}
+          onToggle={() => toggleAccordion("configuration")}
+        >
+          <ul>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon6} alt="Process Templates" />
+              </i>
+              <label className="sidebar-text">Process Templates</label>
+            </li>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon7} alt="Materials" />
+              </i>
+              <label className="sidebar-text">Materials</label>
+            </li>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon8} alt="Quality Control" />
+              </i>
+              <label className="sidebar-text">Quality Control</label>
+            </li>
+          </ul>
+        </Accordion>
+
+        <Accordion
+          id="acc-reports"
+          label="Reports"
+          isOpen={openAccordion === "reports"}
+          onToggle={() => toggleAccordion("reports")}
+        >
+          <ul>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon9} alt="Analytics" />
+              </i>
+              <label className="sidebar-text">Analytics</label>
+            </li>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon10} alt="Historical Data" />
+              </i>
+              <label className="sidebar-text">Historical Data</label>
+            </li>
+            <li>
+              <i className="sidebar-icon">
+                <img src={Icon11} alt="Export Data" />
+              </i>
+              <label className="sidebar-text">Export Data</label>
+            </li>
+          </ul>
+        </Accordion>
+
+        <ul>
+          <li onClick={() => dispatch(logout())}>
+            <i className="sidebar-icon">
+              <img src={Logout} alt="Dashboard" />
+            </i>
+            <label className="sidebar-text">Logout</label>
+          </li>
+        </ul>
+      </div>
+    </div>
   );
 };
 
